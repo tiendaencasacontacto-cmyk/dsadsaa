@@ -303,18 +303,18 @@ const ProductPage = () => {
           </section>
 
           {/* ===================================================== */}
-          {/* BARRA DE BENEFÍCIOS — full width line                  */}
+          {/* 1. BARRA DE BENEFÍCIOS                                  */}
           {/* ===================================================== */}
-          <section className="my-16 grid grid-cols-2 gap-8 border-y border-gray-200 py-12 md:grid-cols-4">
+          <section className="border-y border-stone-200 py-10 my-12 grid grid-cols-2 md:grid-cols-4 gap-8">
             {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="flex flex-col items-start gap-3">
-                  <Icon size={28} strokeWidth={1} className="shrink-0 text-brass" />
-                  <p className="font-sans font-bold text-sm text-ink leading-tight">
+                <div key={b.title} className="flex flex-col items-start gap-2">
+                  <Icon size={24} strokeWidth={1.5} className="shrink-0 text-stone-800" />
+                  <p className="font-sans font-bold text-stone-900 leading-tight mt-2">
                     {b.title}
                   </p>
-                  <p className="font-sans text-sm font-light text-ink/55 leading-relaxed">
+                  <p className="font-sans text-sm text-stone-500 leading-relaxed">
                     {b.subtitle}
                   </p>
                 </div>
