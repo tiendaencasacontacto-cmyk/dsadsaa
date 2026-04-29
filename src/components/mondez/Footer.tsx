@@ -1,2 +1,2 @@
-// Mantido para compatibilidade — o footer real é o TrustFooter.
-export { TrustFooter as Footer } from "./TrustFooter";
+// Mantido para compatibilidade — o footer real é o SiteFooter (rico, com newsletter).
+export { SiteFooter as Footer } from "./SiteFooter";
