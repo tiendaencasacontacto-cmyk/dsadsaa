@@ -13,6 +13,7 @@ export const ProductSpecsTable = ({ product }: Props) => {
 
   if (product.sku) rows.push({ label: "SKU", value: product.sku });
   if (product.materials) rows.push({ label: "Materiais", value: product.materials });
+  if (product.dimensions) rows.push({ label: "Dimensões", value: product.dimensions });
   if (product.weight != null) rows.push({ label: "Peso", value: `${product.weight} kg` });
   rows.push({
     label: "Status de montagem",
