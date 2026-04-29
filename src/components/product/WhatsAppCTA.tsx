@@ -1,5 +1,4 @@
 import { MessageCircle } from "lucide-react";
-import { MessageCircle } from "lucide-react";
 
 interface Props {
   productName: string;
