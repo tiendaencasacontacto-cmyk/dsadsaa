@@ -1,4 +1,5 @@
 import { Instagram, Facebook, MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 import logo from "@/assets/mondez-logo-full.webp";
 
 export const Footer = () => {
@@ -37,8 +38,9 @@ export const Footer = () => {
           </a>
         </div>
       </div>
-      <div className="mt-12 pt-8 border-t border-alabaster/10 text-[10px] tracking-[0.3em] font-sans uppercase text-center md:text-left">
-        © 2026 Mondez Mobiliário. Todos os direitos reservados.
+      <div className="mt-12 pt-8 border-t border-alabaster/10 text-[10px] tracking-[0.3em] font-sans uppercase flex flex-col md:flex-row items-center justify-between gap-4">
+        <span>© 2026 Mondez Mobiliário. Todos os direitos reservados.</span>
+        <Link to="/admin" className="hover:text-brass transition-colors duration-500">Admin</Link>
       </div>
     </footer>
   );
