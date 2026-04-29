@@ -59,6 +59,7 @@ const ProductPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
+  const [finishIndex, setFinishIndex] = useState(0);
   
 
   useEffect(() => {
@@ -257,10 +258,19 @@ const ProductPage = () => {
               )}
 
               <div className="border-b border-border pb-5">
-                <WoodFinishSelector finishes={product.woodFinishes} productName={product.name} />
+                <WoodFinishSelector
+                  finishes={product.woodFinishes}
+                  activeIndex={finishIndex}
+                  onChange={setFinishIndex}
+                />
               </div>
 
-              <WhatsAppCTA productName={product.name} />
+              <WhatsAppCTA
+                productName={product.name}
+                finishLabel={(product.woodFinishes && product.woodFinishes.length > 0
+                  ? product.woodFinishes
+                  : DEFAULT_FINISHES)[finishIndex]?.label}
+              />
 
               <div className="mt-4 border border-atelier-line bg-atelier-ivory p-3">
                 <div className="flex items-start gap-3">
