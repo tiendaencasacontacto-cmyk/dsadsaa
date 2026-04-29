@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound.tsx";
 const ProductPage = lazy(() => import("./pages/Produto.tsx"));
 const CatalogPage = lazy(() => import("./pages/Produtos.tsx"));
 const AdminPage = lazy(() => import("./pages/Admin.tsx"));
+const FavoritosPage = lazy(() => import("./pages/Favoritos.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,14 @@ const App = () => (
               element={
                 <Suspense fallback={null}>
                   <CatalogPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/favoritos"
+              element={
+                <Suspense fallback={null}>
+                  <FavoritosPage />
                 </Suspense>
               }
             />
