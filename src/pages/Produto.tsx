@@ -214,7 +214,7 @@ const ProductPage = () => {
               animate="show"
               variants={fadeUp}
               transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="lg:col-span-5 lg:sticky lg:top-32 lg:self-start"
+              className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start"
             >
               {product.category && (
                 <p className="mb-5 font-sans text-[10px] uppercase tracking-[0.4em] text-brass">
