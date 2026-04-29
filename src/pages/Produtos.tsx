@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, X, ChevronRight } from "lucide-react";
 
-import { sanityClient, CATALOG_QUERY, urlFor, type CatalogProduct } from "@/lib/sanity";
-import { formatBRL } from "@/lib/format";
+import { sanityClient, CATALOG_QUERY, type CatalogProduct } from "@/lib/sanity";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
-import { TrustFooter } from "@/components/mondez/TrustFooter";
-import { WishlistHeart } from "@/components/product/WishlistHeart";
+import { SiteFooter } from "@/components/mondez/SiteFooter";
+import { ProductCard } from "@/components/product/ProductCard";
 
 type SortKey = "recent" | "price-asc" | "price-desc";
 
@@ -54,8 +52,6 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "price-asc", label: "Menor preço" },
   { value: "price-desc", label: "Maior preço" },
 ];
-
-const ease = [0.76, 0, 0.24, 1] as const;
 
 // ----- Mockups (mostrados se Sanity vier vazio) -----
 const MOCK_PRODUCTS: CatalogProduct[] = [
@@ -426,7 +422,13 @@ const Catalog = () => {
               {status === "ready" && filtered.length > 0 && (
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
                   {filtered.map((p, i) => (
-                    <ProductCard key={p._id} product={p} index={i} isMock={isEmpty} />
+                    <li key={p._id}>
+                      <ProductCard
+                        product={p}
+                        index={i}
+                        categoryLabel={p.category ? CATEGORY_LABELS[p.category] : undefined}
+                      />
+                    </li>
                   ))}
                 </ul>
               )}
@@ -472,121 +474,11 @@ const Catalog = () => {
           </div>
         )}
 
-        <TrustFooter />
+        <SiteFooter />
       </main>
     </>
   );
 };
 
-// ---------- Card de produto ----------
-interface CardProps {
-  product: CatalogProduct;
-  index: number;
-  isMock?: boolean;
-}
-
-// Paleta de placeholders (gradientes alabaster/brass) para mockups elegantes.
-const MOCK_GRADIENTS = [
-  "linear-gradient(135deg, #E8DFCB 0%, #B89E73 100%)",
-  "linear-gradient(135deg, #D9CFC1 0%, #5C3A21 100%)",
-  "linear-gradient(135deg, #F4F3EF 0%, #A38A58 100%)",
-  "linear-gradient(135deg, #C8B79A 0%, #1A1411 100%)",
-  "linear-gradient(135deg, #E0D6C2 0%, #8B5A2B 100%)",
-  "linear-gradient(135deg, #BFAE8B 0%, #2A1F12 100%)",
-];
-
-const ProductCard = ({ product, index, isMock }: CardProps) => {
-  const price = product.promotionalPrice ?? product.price;
-  const installment = price ? price / 10 : 0;
-  const hasSecondary = !!product.secondaryImage?.asset;
-  const hasMain = !!product.mainImage?.asset;
-
-  return (
-    <motion.li
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease, delay: Math.min(index * 0.04, 0.4) }}
-    >
-      <Link
-        to={isMock ? "#" : `/produto/${product.slug.current}`}
-        onClick={(e) => isMock && e.preventDefault()}
-        className={`group block ${isMock ? "cursor-default" : ""}`}
-      >
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-secondary">
-          {hasMain ? (
-            <>
-              <img
-                src={urlFor(product.mainImage!).width(800).height(1000).quality(80).url()}
-                alt={product.mainImage!.alt || product.name}
-                loading="lazy"
-                decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover transition-all duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
-                  hasSecondary ? "group-hover:opacity-0" : "group-hover:scale-[1.04]"
-                }`}
-              />
-              {hasSecondary && (
-                <img
-                  src={urlFor(product.secondaryImage!).width(800).height(1000).quality(80).url()}
-                  alt={product.secondaryImage!.alt || `${product.name} — alternativa`}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-[600ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:opacity-100"
-                />
-              )}
-            </>
-          ) : (
-            // Placeholder elegante (mockup ou produto sem imagem)
-            <div
-              className="absolute inset-0 flex items-end p-5"
-              style={{ backgroundImage: MOCK_GRADIENTS[index % MOCK_GRADIENTS.length] }}
-            >
-              <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/80">
-                Mockup · {product.category && (CATEGORY_LABELS[product.category] || product.category)}
-              </span>
-            </div>
-          )}
-
-          <div className="absolute right-3 top-3 z-10">
-            <WishlistHeart productId={product._id} productName={product.name} />
-          </div>
-
-          {/* Selo pronta entrega */}
-          {!isMock && (
-            <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 bg-alabaster/90 px-2.5 py-1 backdrop-blur-sm font-sans text-[9px] uppercase tracking-[0.25em] text-emerald-700">
-              <span className="h-1 w-1 rounded-full bg-emerald-600" />
-              Pronta entrega
-            </span>
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="mt-5">
-          {product.category && (
-            <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-brass">
-              {CATEGORY_LABELS[product.category] || product.category}
-            </p>
-          )}
-          <h3
-            className="mt-2 font-serif text-xl font-light text-ink leading-tight"
-            style={{ fontFamily: '"Playfair Display", serif' }}
-          >
-            {product.name}
-          </h3>
-          {price != null && (
-            <div className="mt-3">
-              <p className="font-sans text-base text-ink">
-                <span className="font-medium">{formatBRL(price)}</span>
-                <span className="text-ink/40 font-light"> à vista</span>
-              </p>
-              <p className="mt-1 font-sans text-[11px] text-ink/45">
-                ou 10x de {formatBRL(installment)} sem juros
-              </p>
-            </div>
-          )}
-        </div>
-      </Link>
-    </motion.li>
-  );
-};
 
 export default Catalog;

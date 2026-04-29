@@ -7,7 +7,7 @@ import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product } from "@/lib/sanity"
 import { useViewContent } from "@/lib/pixel";
 
 import { ProductSeo } from "@/components/product/ProductSeo";
-import { ProductGalleryStacked } from "@/components/product/ProductGalleryStacked";
+import { ProductGalleryHero } from "@/components/product/ProductGalleryHero";
 import { WhatsAppCTA } from "@/components/product/WhatsAppCTA";
 import { ProductVideo } from "@/components/product/ProductVideo";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
@@ -18,8 +18,9 @@ import { ManufacturingGrid } from "@/components/product/ManufacturingGrid";
 import { WoodFinishSelector } from "@/components/product/WoodFinishSelector";
 import { CepCalculator } from "@/components/product/CepCalculator";
 import { WishlistHeart } from "@/components/product/WishlistHeart";
+import { BenefitsStrip } from "@/components/product/BenefitsStrip";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
-import { TrustFooter } from "@/components/mondez/TrustFooter";
+import { SiteFooter } from "@/components/mondez/SiteFooter";
 
 const ease = [0.76, 0, 0.24, 1] as const;
 const fadeUp = {
@@ -85,7 +86,7 @@ const ProductPage = () => {
             ← Ver catálogo
           </Link>
         </main>
-        <TrustFooter />
+        <SiteFooter />
       </>
     );
   }
@@ -118,7 +119,7 @@ const ProductPage = () => {
         {/* Breadcrumb minimal */}
         <nav
           aria-label="breadcrumb"
-          className="border-b border-ink/5 px-6 py-4 md:px-12 lg:px-20"
+          className="px-6 py-5 md:px-12 lg:px-20"
         >
           <ol className="mx-auto flex max-w-7xl items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/50">
             <li>
@@ -137,23 +138,23 @@ const ProductPage = () => {
           </ol>
         </nav>
 
-        {/* HERO — Split: 60% galeria empilhada / 40% box compra sticky */}
-        <section className="px-6 py-12 md:px-12 md:py-20 lg:px-20">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-20">
-            {/* LEFT 60%: galeria empilhada vertical */}
+        {/* HERO — Split: 60% galeria (mestre + thumbs) / 40% box compra sticky */}
+        <section className="px-6 pb-16 pt-4 md:px-12 md:pb-24 md:pt-6 lg:px-20">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
+            {/* LEFT 60%: galeria com imagem mestre + thumbnails */}
             <motion.div
               initial="hidden"
               animate="show"
               variants={fadeUp}
               className="lg:col-span-7"
             >
-              <ProductGalleryStacked
+              <ProductGalleryHero
                 images={product.gallery || []}
                 productName={product.name}
               />
             </motion.div>
 
-            {/* RIGHT 40%: box de compra sticky */}
+            {/* RIGHT 40%: box de compra sticky — sem bordas pesadas, hierarquia tipográfica */}
             <motion.aside
               initial="hidden"
               animate="show"
@@ -169,7 +170,7 @@ const ProductPage = () => {
 
               <div className="flex items-start justify-between gap-4">
                 <h1
-                  className="font-serif text-3xl md:text-4xl lg:text-[2.75rem] font-light leading-[1.05] text-ink"
+                  className="font-serif text-3xl md:text-4xl lg:text-5xl font-light leading-[1.05] text-ink"
                   style={{ fontFamily: '"Playfair Display", serif' }}
                 >
                   {product.name}
@@ -217,7 +218,7 @@ const ProductPage = () => {
               </div>
 
               {/* CEP minimalista no box de compra */}
-              <div className="mt-10 border-t border-ink/10 pt-8">
+              <div className="mt-12 border-t border-gray-200 pt-8">
                 <CepCalculator
                   productName={product.name}
                   productSku={product.sku}
@@ -228,13 +229,16 @@ const ProductPage = () => {
           </div>
         </section>
 
-        {/* DOSSIÊ ABERTO — descrição rica de autor */}
+        {/* Faixa de benefícios — 4 colunas */}
+        <BenefitsStrip />
+
+        {/* DOSSIÊ ABERTO — estilo revista, com ✦ */}
         {product.description?.length ? (
-          <section className="border-t border-ink/5 px-6 py-24 md:px-12 md:py-36 lg:px-20">
+          <section className="px-6 py-28 md:px-12 md:py-40 lg:px-20">
             <div className="mx-auto max-w-3xl">
-              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— DOSSIÊ</p>
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">✦ SOBRE</p>
               <h2
-                className="mt-4 font-serif text-3xl md:text-5xl font-light text-ink leading-[1.1]"
+                className="mt-5 font-serif text-3xl md:text-5xl font-light text-ink leading-[1.05]"
                 style={{ fontFamily: '"Playfair Display", serif' }}
               >
                 Por dentro <span className="italic text-brass">desta peça.</span>
@@ -249,17 +253,35 @@ const ProductPage = () => {
         {/* Vídeo (se houver) */}
         {product.videoUrl && <ProductVideo url={product.videoUrl} title={product.name} />}
 
-        {/* Bloco de características — grid técnico aberto */}
+        {/* Materiais & Cuidados (sub-seção do dossiê) */}
+        {product.materials && (
+          <section className="px-6 pb-24 md:px-12 lg:px-20">
+            <div className="mx-auto max-w-3xl">
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">✦ MATERIAIS</p>
+              <h2
+                className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
+                style={{ fontFamily: '"Playfair Display", serif' }}
+              >
+                Composição & origem.
+              </h2>
+              <p className="mt-8 font-sans text-base font-light leading-relaxed text-ink/75 whitespace-pre-line">
+                {product.materials}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Ficha técnica minimalista */}
         <ProductSpecsTable product={product} />
 
         {/* 5 Etapas de Fabricação — fundo cinza-gelo */}
         <ManufacturingGrid steps={product.manufacturingSteps} />
 
         {product.shippingInfo && (
-          <section className="border-t border-ink/10 bg-background px-6 py-20 md:px-12 md:py-24 lg:px-20">
+          <section className="bg-background px-6 py-24 md:px-12 md:py-28 lg:px-20">
             <div className="mx-auto max-w-3xl">
-              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— PRAZO & CONDIÇÕES</p>
-              <p className="mt-6 whitespace-pre-line font-sans text-sm text-ink/70 leading-relaxed">
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">✦ PRAZO & CONDIÇÕES</p>
+              <p className="mt-6 whitespace-pre-line font-sans text-base font-light text-ink/75 leading-relaxed">
                 {product.shippingInfo}
               </p>
             </div>
@@ -269,7 +291,7 @@ const ProductPage = () => {
         {/* Relacionados */}
         {product.relatedProducts?.length ? <RelatedProducts products={product.relatedProducts} /> : null}
 
-        <TrustFooter />
+        <SiteFooter />
       </main>
     </>
   );

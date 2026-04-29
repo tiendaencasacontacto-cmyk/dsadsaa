@@ -8,7 +8,7 @@ import { formatBRL } from "@/lib/format";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
-import { TrustFooter } from "@/components/mondez/TrustFooter";
+import { SiteFooter } from "@/components/mondez/SiteFooter";
 
 const QUERY = /* groq */ `
 *[_type == "product" && _id in $ids]{
@@ -135,7 +135,7 @@ const Favoritos = () => {
             )}
           </div>
         </section>
-        <TrustFooter />
+        <SiteFooter />
       </main>
     </>
   );
