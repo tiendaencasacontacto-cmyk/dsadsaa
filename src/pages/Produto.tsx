@@ -8,7 +8,7 @@ import {
   Truck,
 } from "lucide-react";
 
-import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product, type Benefit } from "@/lib/sanity";
+import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product, type Benefit, type MaterialFeature, type ManufacturingStep } from "@/lib/sanity";
 import { formatBRL } from "@/lib/format";
 import { useViewContent } from "@/lib/pixel";
 
@@ -18,7 +18,7 @@ import { WhatsAppCTA } from "@/components/product/WhatsAppCTA";
 import { ProductVideo } from "@/components/product/ProductVideo";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { PortableText } from "@/components/product/PortableText";
-import { WoodFinishSelector } from "@/components/product/WoodFinishSelector";
+import { WoodFinishSelector, DEFAULT_FINISHES } from "@/components/product/WoodFinishSelector";
 import { CepCalculator } from "@/components/product/CepCalculator";
 import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { ProductReviews } from "@/components/product/ProductReviews";
