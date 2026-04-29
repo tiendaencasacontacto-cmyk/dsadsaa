@@ -25,7 +25,7 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
   const next = () => setActive((i) => (i + 1) % images.length);
 
   return (
-    <div className="border border-border bg-card p-3 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] md:p-4">
+    <div className="relative border border-border bg-card p-3 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] md:p-4">
       {/* Imagem mestre */}
       <button
         type="button"
