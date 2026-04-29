@@ -9,6 +9,7 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const ProductPage = lazy(() => import("./pages/Produto.tsx"));
+const CatalogPage = lazy(() => import("./pages/Produtos.tsx"));
 const AdminPage = lazy(() => import("./pages/Admin.tsx"));
 
 const queryClient = new QueryClient();
@@ -22,6 +23,14 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route
+              path="/produtos"
+              element={
+                <Suspense fallback={null}>
+                  <CatalogPage />
+                </Suspense>
+              }
+            />
             <Route
               path="/produto/:slug"
               element={

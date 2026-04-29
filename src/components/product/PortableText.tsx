@@ -1,8 +1,9 @@
-import type { PortableTextBlock } from "@/lib/sanity";
+import type { PortableTextBlock, SanityImage } from "@/lib/sanity";
+import { urlFor } from "@/lib/sanity";
 
 /**
- * Renderer minimalista de Portable Text (sem dependência externa).
- * Suporta blocos de texto com decorators básicos (strong, em) e estilos h3/blockquote.
+ * Renderer de Portable Text — suporta blocos de texto, imagens e GIFs.
+ * "Dossiê aberto": fluxo vertical, sem accordions.
  */
 interface Span {
   _type: "span";
@@ -16,6 +17,13 @@ interface Block extends PortableTextBlock {
   style?: string;
   children?: Span[];
   markDefs?: Array<{ _key: string; _type: string; href?: string }>;
+}
+
+interface ImageBlock extends PortableTextBlock {
+  _type: "image";
+  asset: SanityImage["asset"];
+  alt?: string;
+  caption?: string;
 }
 
 function renderSpan(span: Span, markDefs: Block["markDefs"] = []) {
@@ -41,8 +49,30 @@ export const PortableText = ({ value }: { value?: PortableTextBlock[] }) => {
   if (!value?.length) return null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 font-sans text-base font-light leading-relaxed text-ink/80">
       {value.map((b) => {
+        // ---- IMAGE / GIF ----
+        if (b._type === "image") {
+          const img = b as ImageBlock;
+          if (!img.asset) return null;
+          return (
+            <figure key={img._key} className="my-10">
+              <img
+                src={urlFor(img as unknown as SanityImage).width(1600).quality(85).url()}
+                alt={img.alt || ""}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto"
+              />
+              {img.caption && (
+                <figcaption className="mt-3 font-sans text-xs text-ink/50 italic">
+                  {img.caption}
+                </figcaption>
+              )}
+            </figure>
+          );
+        }
+
         if (b._type !== "block") return null;
         const block = b as Block;
         const children = (block.children ?? []).map((c) => renderSpan(c, block.markDefs));
@@ -50,14 +80,22 @@ export const PortableText = ({ value }: { value?: PortableTextBlock[] }) => {
 
         if (style === "h3") {
           return (
-            <h3 key={block._key} className="font-serif text-xl text-ink">
+            <h3
+              key={block._key}
+              className="mt-10 font-serif text-2xl md:text-3xl font-light text-ink"
+              style={{ fontFamily: '"Playfair Display", serif' }}
+            >
               {children}
             </h3>
           );
         }
         if (style === "blockquote") {
           return (
-            <blockquote key={block._key} className="border-l-2 border-brass pl-4 italic text-ink/70">
+            <blockquote
+              key={block._key}
+              className="my-8 border-l-2 border-brass pl-6 font-serif text-xl italic text-ink/70"
+              style={{ fontFamily: '"Playfair Display", serif' }}
+            >
               {children}
             </blockquote>
           );

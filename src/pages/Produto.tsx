@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
 
 import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product } from "@/lib/sanity";
-import { formatBRL } from "@/lib/format";
 import { useViewContent } from "@/lib/pixel";
 
 import { ProductSeo } from "@/components/product/ProductSeo";
 import { ProductGallery } from "@/components/product/ProductGallery";
-import { ProductAccordion } from "@/components/product/ProductAccordion";
 import { WhatsAppCTA } from "@/components/product/WhatsAppCTA";
 import { ProductVideo } from "@/components/product/ProductVideo";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { PortableText } from "@/components/product/PortableText";
-import { Footer } from "@/components/mondez/Footer";
+import { FinancialShowcase } from "@/components/product/FinancialShowcase";
+import { ProductSpecsTable } from "@/components/product/ProductSpecsTable";
+import { ManufacturingGrid } from "@/components/product/ManufacturingGrid";
+import { SiteHeader } from "@/components/mondez/SiteHeader";
+import { TrustFooter } from "@/components/mondez/TrustFooter";
 
 const ease = [0.76, 0, 0.24, 1] as const;
 const fadeUp = {
@@ -50,7 +51,6 @@ const ProductPage = () => {
     };
   }, [slug]);
 
-  // Fire ViewContent
   useViewContent({
     name: product?.name ?? "",
     price: product?.promotionalPrice ?? product?.price,
@@ -67,75 +67,50 @@ const ProductPage = () => {
 
   if (status === "not-found") {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-background gap-6 px-6 text-center">
-        <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— 404</p>
-        <h1 className="font-serif text-3xl md:text-5xl text-ink font-light">Produto não encontrado.</h1>
-        <Link to="/" className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink hover:text-brass">
-          ← Voltar à curadoria
-        </Link>
-      </main>
+      <>
+        <SiteHeader />
+        <main className="flex min-h-[70vh] flex-col items-center justify-center bg-background gap-6 px-6 text-center">
+          <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— 404</p>
+          <h1
+            className="font-serif text-3xl md:text-5xl text-ink font-light"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Produto não encontrado.
+          </h1>
+          <Link to="/produtos" className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink hover:text-brass">
+            ← Ver catálogo
+          </Link>
+        </main>
+        <TrustFooter />
+      </>
     );
   }
 
   if (status === "error" || !product) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6 text-center">
-        <p className="font-sans text-sm text-ink/70">
-          Não foi possível carregar este produto. Tente novamente em instantes.
-        </p>
-      </main>
+      <>
+        <SiteHeader />
+        <main className="flex min-h-[70vh] items-center justify-center bg-background px-6 text-center">
+          <p className="font-sans text-sm text-ink/70">
+            Não foi possível carregar este produto. Tente novamente em instantes.
+          </p>
+        </main>
+      </>
     );
   }
 
-  const price = product.promotionalPrice ?? product.price;
-  const hasPromo = product.promotionalPrice != null && product.price != null && product.promotionalPrice < product.price;
+  const price = product.promotionalPrice ?? product.price ?? 0;
+  const installmentCount = product.installmentCount ?? 10;
+  const pixDiscount = product.pixDiscount ?? 10;
   const canonicalUrl = typeof window !== "undefined" ? `${window.location.origin}/produto/${product.slug.current}` : undefined;
-
-  // Build accordion sections — skip empties (regra de ouro)
-  const sections = [
-    product.description?.length
-      ? { id: "desc", title: "Descrição", content: <PortableText value={product.description} /> }
-      : null,
-    product.specifications?.length
-      ? {
-          id: "spec",
-          title: "Especificações",
-          content: (
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {product.specifications.map((s) => (
-                <div key={s._key || s.key} className="flex justify-between border-b border-ink/5 py-2">
-                  <dt className="text-ink/60">{s.key}</dt>
-                  <dd className="text-ink">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ),
-        }
-      : null,
-    product.shippingInfo?.trim()
-      ? { id: "ship", title: "Frete e entrega", content: <p className="whitespace-pre-line">{product.shippingInfo}</p> }
-      : null,
-  ].filter(Boolean) as { id: string; title: string; content: React.ReactNode }[];
 
   return (
     <>
       <ProductSeo product={product} canonicalUrl={canonicalUrl} />
-      <div className="grain-overlay" aria-hidden />
 
-      <main className="bg-background text-ink overflow-hidden">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between bg-background/85 px-6 py-5 backdrop-blur-md md:px-10">
-          <Link
-            to="/"
-            data-cursor="hover"
-            className="flex items-center gap-3 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/70 transition-colors hover:text-brass"
-          >
-            <ArrowLeft size={14} strokeWidth={1.2} />
-            Voltar
-          </Link>
-          <span className="font-serif text-lg italic text-brass">Mondez</span>
-        </header>
+      <SiteHeader />
 
+      <main className="bg-background text-ink">
         {/* Above the fold — split layout */}
         <section className="px-6 py-10 md:px-12 md:py-16 lg:px-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
@@ -154,9 +129,13 @@ const ProductPage = () => {
               animate="show"
               variants={fadeUp}
               transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="lg:sticky lg:top-24 lg:self-start"
+              className="lg:sticky lg:top-28 lg:self-start"
             >
-              <p className="font-sans text-[10px] tracking-[0.4em] text-brass mb-6">— PEÇA AUTORAL</p>
+              {product.category && (
+                <p className="font-sans text-[10px] tracking-[0.4em] text-brass mb-6 uppercase">
+                  — {product.category}
+                </p>
+              )}
               <h1
                 className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-[1.05] text-ink"
                 style={{ fontFamily: '"Playfair Display", serif' }}
@@ -164,16 +143,20 @@ const ProductPage = () => {
                 {product.name}
               </h1>
 
-              {price != null && (
-                <div className="mt-8 flex items-baseline gap-4">
-                  <span className="font-serif text-3xl font-light text-ink">{formatBRL(price)}</span>
-                  {hasPromo && (
-                    <span className="font-sans text-sm text-ink/40 line-through">{formatBRL(product.price!)}</span>
-                  )}
-                </div>
+              {product.sku && (
+                <p className="mt-3 font-sans text-[11px] uppercase tracking-[0.3em] text-ink/40">
+                  SKU · {product.sku}
+                </p>
               )}
 
-              <div className="mt-8 h-[1px] w-16 bg-brass/60" />
+              {price > 0 && (
+                <FinancialShowcase
+                  price={price}
+                  originalPrice={product.promotionalPrice != null ? product.price : undefined}
+                  installmentCount={installmentCount}
+                  pixDiscount={pixDiscount}
+                />
+              )}
 
               <div className="mt-10">
                 <WhatsAppCTA productName={product.name} />
@@ -182,20 +165,70 @@ const ProductPage = () => {
                 </p>
               </div>
 
-              <div className="mt-12">
-                <ProductAccordion sections={sections} />
-              </div>
+              {/* Quick facts */}
+              <ul className="mt-10 grid grid-cols-1 gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
+                <li className="font-sans text-xs text-ink/70">
+                  <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Garantia</span>
+                  {product.warranty || "365 dias"}
+                </li>
+                <li className="font-sans text-xs text-ink/70">
+                  <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Montagem</span>
+                  {product.isAssembled ? "Vai montado" : "Requer montagem"}
+                </li>
+                {product.materials && (
+                  <li className="font-sans text-xs text-ink/70 sm:col-span-2">
+                    <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Materiais</span>
+                    {product.materials}
+                  </li>
+                )}
+              </ul>
             </motion.div>
           </div>
         </section>
 
+        {/* DOSSIÊ ABERTO — descrição, fotos extras e GIFs fluem aqui */}
+        {product.description?.length ? (
+          <section className="px-6 py-20 md:px-12 md:py-28 lg:px-20">
+            <div className="mx-auto max-w-3xl">
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— DOSSIÊ</p>
+              <h2
+                className="mt-4 font-serif text-3xl md:text-5xl font-light text-ink leading-[1.1]"
+                style={{ fontFamily: '"Playfair Display", serif' }}
+              >
+                Por dentro <span className="italic text-brass">desta peça.</span>
+              </h2>
+              <div className="mt-12">
+                <PortableText value={product.description} />
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         {/* Vídeo (se houver) */}
         {product.videoUrl && <ProductVideo url={product.videoUrl} title={product.name} />}
+
+        {/* Tabela de Especificações de Autor */}
+        <ProductSpecsTable product={product} />
+
+        {/* 5 Etapas de Fabricação */}
+        <ManufacturingGrid steps={product.manufacturingSteps} />
+
+        {/* Frete */}
+        {product.shippingInfo && (
+          <section className="border-t border-ink/10 bg-background px-6 py-16 md:px-10">
+            <div className="mx-auto max-w-3xl">
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— FRETE & ENTREGA</p>
+              <p className="mt-6 whitespace-pre-line font-sans text-sm text-ink/70 leading-relaxed">
+                {product.shippingInfo}
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* Relacionados */}
         {product.relatedProducts?.length ? <RelatedProducts products={product.relatedProducts} /> : null}
 
-        <Footer />
+        <TrustFooter />
       </main>
     </>
   );

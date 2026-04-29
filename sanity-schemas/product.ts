@@ -1,7 +1,7 @@
 import { defineType, defineField, defineArrayMember } from "sanity";
 
 /**
- * Mondez — Documento "Produto"
+ * Mondez — Documento "Produto" (v2 — Lâmina de Vendas)
  * Cole este ficheiro em /schemas/product.ts no seu Sanity Studio
  * e exporte-o em /schemas/index.ts (schemaTypes array).
  */
@@ -13,6 +13,7 @@ export const product = defineType({
     { name: "main", title: "Principal", default: true },
     { name: "media", title: "Mídia" },
     { name: "details", title: "Detalhes" },
+    { name: "manufacturing", title: "Fabricação" },
     { name: "seo", title: "SEO" },
   ],
   fields: [
@@ -32,6 +33,31 @@ export const product = defineType({
       validation: (R) => R.required(),
     }),
     defineField({
+      name: "category",
+      title: "Categoria",
+      type: "string",
+      group: "main",
+      options: {
+        list: [
+          { title: "Sofás", value: "sofas" },
+          { title: "Mesas", value: "mesas" },
+          { title: "Cadeiras & Poltronas", value: "cadeiras" },
+          { title: "Camas & Quartos", value: "camas" },
+          { title: "Estantes & Buffets", value: "estantes" },
+          { title: "Iluminação", value: "iluminacao" },
+          { title: "Decoração", value: "decoracao" },
+        ],
+        layout: "dropdown",
+      },
+    }),
+    defineField({
+      name: "sku",
+      title: "SKU",
+      description: "Código interno único (ex: MND-SOF-001).",
+      type: "string",
+      group: "main",
+    }),
+    defineField({
       name: "price",
       title: "Preço (R$)",
       type: "number",
@@ -47,8 +73,26 @@ export const product = defineType({
       validation: (R) => R.min(0),
     }),
     defineField({
+      name: "installmentCount",
+      title: "Nº de parcelas sem juros",
+      description: "Padrão: 10x. Deixe vazio para esconder o parcelamento.",
+      type: "number",
+      group: "main",
+      initialValue: 10,
+      validation: (R) => R.min(1).max(24),
+    }),
+    defineField({
+      name: "pixDiscount",
+      title: "Desconto Pix (%)",
+      description: "Padrão: 10. Deixe 0 para esconder o badge Pix.",
+      type: "number",
+      group: "main",
+      initialValue: 10,
+      validation: (R) => R.min(0).max(50),
+    }),
+    defineField({
       name: "description",
-      title: "Descrição",
+      title: "Descrição (corpo aberto, com imagens e GIFs)",
       type: "array",
       group: "main",
       of: [
@@ -65,6 +109,23 @@ export const product = defineType({
               { title: "Itálico", value: "em" },
             ],
           },
+        }),
+        defineArrayMember({
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              title: "Texto alternativo (SEO)",
+              type: "string",
+              validation: (R) => R.required(),
+            }),
+            defineField({
+              name: "caption",
+              title: "Legenda (opcional)",
+              type: "string",
+            }),
+          ],
         }),
       ],
     }),
@@ -97,9 +158,45 @@ export const product = defineType({
       type: "url",
       group: "media",
     }),
+    // ---- Especificações técnicas (Tabela de Autor) ----
+    defineField({
+      name: "weight",
+      title: "Peso (kg)",
+      type: "number",
+      group: "details",
+    }),
+    defineField({
+      name: "isAssembled",
+      title: "Vai montado?",
+      type: "boolean",
+      group: "details",
+      initialValue: false,
+      description: "Se desmarcado, exibirá 'Requer montagem'.",
+    }),
+    defineField({
+      name: "packageCount",
+      title: "Qtd. de embalagens",
+      type: "number",
+      group: "details",
+      initialValue: 1,
+    }),
+    defineField({
+      name: "warranty",
+      title: "Garantia",
+      type: "string",
+      group: "details",
+      initialValue: "365 dias contra defeitos de fabricação",
+    }),
+    defineField({
+      name: "materials",
+      title: "Materiais",
+      type: "string",
+      description: "Ex: Eucalipto Reflorestado, Linho Belga, Latão Escovado.",
+      group: "details",
+    }),
     defineField({
       name: "specifications",
-      title: "Especificações técnicas",
+      title: "Especificações adicionais (chave/valor)",
       type: "array",
       group: "details",
       of: [
@@ -110,9 +207,7 @@ export const product = defineType({
             defineField({ name: "key", title: "Atributo", type: "string", validation: (R) => R.required() }),
             defineField({ name: "value", title: "Valor", type: "string", validation: (R) => R.required() }),
           ],
-          preview: {
-            select: { title: "key", subtitle: "value" },
-          },
+          preview: { select: { title: "key", subtitle: "value" } },
         }),
       ],
     }),
@@ -122,6 +217,41 @@ export const product = defineType({
       type: "text",
       rows: 3,
       group: "details",
+    }),
+    // ---- Etapas de Fabricação ----
+    defineField({
+      name: "manufacturingSteps",
+      title: "Etapas de fabricação",
+      description: "Deixe vazio para usar as 5 etapas padrão Mondez.",
+      type: "array",
+      group: "manufacturing",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "step",
+          fields: [
+            defineField({ name: "title", title: "Título", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "description", title: "Descrição curta", type: "text", rows: 2, validation: (R) => R.required() }),
+            defineField({
+              name: "icon",
+              title: "Ícone",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Régua / Projeto", value: "ruler" },
+                  { title: "Estrutura / Madeira", value: "frame" },
+                  { title: "Estofamento", value: "armchair" },
+                  { title: "Personalização", value: "palette" },
+                  { title: "Controle final", value: "check" },
+                  { title: "Caminhão / Entrega", value: "truck" },
+                ],
+              },
+            }),
+          ],
+          preview: { select: { title: "title", subtitle: "description" } },
+        }),
+      ],
+      validation: (R) => R.max(8),
     }),
     defineField({
       name: "relatedProducts",

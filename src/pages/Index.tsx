@@ -15,7 +15,7 @@ const Footer = lazy(() => import("@/components/mondez/Footer").then((m) => ({ de
 
 const Index = () => {
   return (
-    <>
+    <div className="cursor-luxury">
       <Suspense fallback={null}>
         <SmoothScroll />
         <Preloader />
@@ -36,7 +36,7 @@ const Index = () => {
       <Suspense fallback={null}>
         <Concierge />
       </Suspense>
-    </>
+    </div>
   );
 };
 
