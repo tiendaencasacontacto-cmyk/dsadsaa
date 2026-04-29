@@ -302,25 +302,31 @@ const ProductPage = () => {
             </motion.aside>
           </section>
 
-          {/* ===================================================== */}
-          {/* 1. BARRA DE BENEFÍCIOS                                  */}
-          {/* ===================================================== */}
-          <section className="border-y border-stone-200 py-10 my-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+        </div>
+
+        {/* ===================================================== */}
+        {/* 1. FAIXA DE BENEFÍCIOS                                  */}
+        {/* ===================================================== */}
+        <div className="max-w-[1400px] mx-auto px-6 border-y border-neutral-200 py-10 my-16">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="flex flex-col items-start gap-2">
-                  <Icon size={24} strokeWidth={1.5} className="shrink-0 text-stone-800" />
-                  <p className="font-sans font-bold text-stone-900 leading-tight mt-2">
+                <div key={b.title} className="flex flex-col items-start">
+                  <Icon size={24} strokeWidth={1.5} className="text-neutral-900" />
+                  <h4 className="font-bold text-sm text-neutral-900 mt-4">
                     {b.title}
-                  </p>
-                  <p className="font-sans text-sm text-stone-500 leading-relaxed">
+                  </h4>
+                  <p className="text-sm text-neutral-500 mt-1">
                     {b.subtitle}
                   </p>
                 </div>
               );
             })}
-          </section>
+          </div>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
 
           {/* ===================================================== */}
           {/* DOSSIÊ — Sobre                                          */}
