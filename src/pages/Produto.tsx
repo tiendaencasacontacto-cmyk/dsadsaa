@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Star } from "lucide-react";
 
 import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product } from "@/lib/sanity";
 import { useViewContent } from "@/lib/pixel";
 
 import { ProductSeo } from "@/components/product/ProductSeo";
-import { ProductGallery } from "@/components/product/ProductGallery";
+import { ProductGalleryStacked } from "@/components/product/ProductGalleryStacked";
 import { WhatsAppCTA } from "@/components/product/WhatsAppCTA";
 import { ProductVideo } from "@/components/product/ProductVideo";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
@@ -114,34 +115,61 @@ const ProductPage = () => {
       <SiteHeader />
 
       <main className="bg-background text-ink">
-        {/* Above the fold — split layout */}
-        <section className="px-6 py-10 md:px-12 md:py-16 lg:px-20">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
-            {/* LEFT: gallery */}
-            <motion.div initial="hidden" animate="show" variants={fadeUp}>
-              {product.gallery?.length ? (
-                <ProductGallery images={product.gallery} productName={product.name} />
-              ) : (
-                <div className="aspect-[4/5] w-full bg-secondary" />
-              )}
-            </motion.div>
+        {/* Breadcrumb minimal */}
+        <nav
+          aria-label="breadcrumb"
+          className="border-b border-ink/5 px-6 py-4 md:px-12 lg:px-20"
+        >
+          <ol className="mx-auto flex max-w-7xl items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/50">
+            <li>
+              <Link to="/" className="hover:text-brass transition-colors">Início</Link>
+            </li>
+            <li className="text-ink/20">/</li>
+            <li>
+              <Link to="/produtos" className="hover:text-brass transition-colors">Catálogo</Link>
+            </li>
+            {product.category && (
+              <>
+                <li className="text-ink/20">/</li>
+                <li className="text-brass">{product.category}</li>
+              </>
+            )}
+          </ol>
+        </nav>
 
-            {/* RIGHT: sticky info */}
+        {/* HERO — Split: 60% galeria empilhada / 40% box compra sticky */}
+        <section className="px-6 py-12 md:px-12 md:py-20 lg:px-20">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-20">
+            {/* LEFT 60%: galeria empilhada vertical */}
             <motion.div
               initial="hidden"
               animate="show"
               variants={fadeUp}
+              className="lg:col-span-7"
+            >
+              <ProductGalleryStacked
+                images={product.gallery || []}
+                productName={product.name}
+              />
+            </motion.div>
+
+            {/* RIGHT 40%: box de compra sticky */}
+            <motion.aside
+              initial="hidden"
+              animate="show"
+              variants={fadeUp}
               transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="lg:sticky lg:top-28 lg:self-start"
+              className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start"
             >
               {product.category && (
                 <p className="font-sans text-[10px] tracking-[0.4em] text-brass mb-6 uppercase">
                   — {product.category}
                 </p>
               )}
+
               <div className="flex items-start justify-between gap-4">
                 <h1
-                  className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-[1.05] text-ink"
+                  className="font-serif text-3xl md:text-4xl lg:text-[2.75rem] font-light leading-[1.05] text-ink"
                   style={{ fontFamily: '"Playfair Display", serif' }}
                 >
                   {product.name}
@@ -149,12 +177,21 @@ const ProductPage = () => {
                 <WishlistHeart productId={product._id} productName={product.name} />
               </div>
 
-              <div className="mt-3 flex items-center gap-4">
+              {/* SKU + avaliação */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                 {product.sku && (
                   <p className="font-sans text-[11px] uppercase tracking-[0.3em] text-ink/40">
                     SKU · {product.sku}
                   </p>
                 )}
+                <div className="flex items-center gap-1" aria-label="Avaliação 5 estrelas">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} size={12} strokeWidth={1.2} className="fill-brass text-brass" />
+                  ))}
+                  <span className="ml-2 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/50">
+                    Curadoria Mondez
+                  </span>
+                </div>
                 <span className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-emerald-700">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                   Pronta entrega
@@ -179,30 +216,21 @@ const ProductPage = () => {
                 </p>
               </div>
 
-              {/* Quick facts */}
-              <ul className="mt-10 grid grid-cols-1 gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
-                <li className="font-sans text-xs text-ink/70">
-                  <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Garantia</span>
-                  {product.warranty || "365 dias"}
-                </li>
-                <li className="font-sans text-xs text-ink/70">
-                  <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Montagem</span>
-                  {product.isAssembled ? "Vai montado" : "Requer montagem"}
-                </li>
-                {product.materials && (
-                  <li className="font-sans text-xs text-ink/70 sm:col-span-2">
-                    <span className="block text-[10px] uppercase tracking-[0.25em] text-ink/40">Materiais</span>
-                    {product.materials}
-                  </li>
-                )}
-              </ul>
-            </motion.div>
+              {/* CEP minimalista no box de compra */}
+              <div className="mt-10 border-t border-ink/10 pt-8">
+                <CepCalculator
+                  productName={product.name}
+                  productSku={product.sku}
+                  variant="inline"
+                />
+              </div>
+            </motion.aside>
           </div>
         </section>
 
-        {/* DOSSIÊ ABERTO — descrição, fotos extras e GIFs fluem aqui */}
+        {/* DOSSIÊ ABERTO — descrição rica de autor */}
         {product.description?.length ? (
-          <section className="px-6 py-20 md:px-12 md:py-28 lg:px-20">
+          <section className="border-t border-ink/5 px-6 py-24 md:px-12 md:py-36 lg:px-20">
             <div className="mx-auto max-w-3xl">
               <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— DOSSIÊ</p>
               <h2
@@ -211,7 +239,7 @@ const ProductPage = () => {
               >
                 Por dentro <span className="italic text-brass">desta peça.</span>
               </h2>
-              <div className="mt-12">
+              <div className="mt-14 leading-relaxed">
                 <PortableText value={product.description} />
               </div>
             </div>
@@ -221,17 +249,14 @@ const ProductPage = () => {
         {/* Vídeo (se houver) */}
         {product.videoUrl && <ProductVideo url={product.videoUrl} title={product.name} />}
 
-        {/* Tabela de Especificações de Autor */}
+        {/* Bloco de características — grid técnico aberto */}
         <ProductSpecsTable product={product} />
 
-        {/* 5 Etapas de Fabricação */}
+        {/* 5 Etapas de Fabricação — fundo cinza-gelo */}
         <ManufacturingGrid steps={product.manufacturingSteps} />
 
-        {/* Calculadora de CEP + WhatsApp */}
-        <CepCalculator productName={product.name} productSku={product.sku} />
-
         {product.shippingInfo && (
-          <section className="border-t border-ink/10 bg-background px-6 py-12 md:px-10">
+          <section className="border-t border-ink/10 bg-background px-6 py-20 md:px-12 md:py-24 lg:px-20">
             <div className="mx-auto max-w-3xl">
               <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— PRAZO & CONDIÇÕES</p>
               <p className="mt-6 whitespace-pre-line font-sans text-sm text-ink/70 leading-relaxed">
