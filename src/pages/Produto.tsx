@@ -304,143 +304,131 @@ const ProductPage = () => {
           </div>
         </section>
 
+        {/* DESCRIÇÃO — sem ícones, títulos dourados, com bloquinhos de benefícios */}
         <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
           <details open className="border border-border bg-card shadow-[0_2px_12px_hsl(var(--ink)/0.04)]">
             <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-              Descrição do produto
+              <span className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                ✦ Descrição do produto
+              </span>
               <ChevronDown size={16} strokeWidth={1.4} />
             </summary>
             <div className="p-4 md:p-6">
               <h2 className="font-serif text-xl font-normal leading-snug text-foreground md:text-2xl">{product.name}</h2>
+
               {benefits.length > 0 && (
                 <div className="mt-5 grid grid-cols-1 border border-atelier-line bg-atelier-ivory md:grid-cols-4">
-                  {benefits.slice(0, 4).map((benefit, index) => {
-                    const Icon = BENEFIT_ICONS[benefit.icon ?? "check"] ?? Check;
-                    return (
-                      <div key={benefit._key ?? `${benefit.title}-${index}`} className="border-b border-atelier-line p-3 md:border-b-0 md:border-r last:border-r-0">
-                        <Icon size={17} strokeWidth={1.5} className="mb-2 text-brass" />
-                        <p className="font-sans text-xs font-semibold text-foreground">{benefit.title}</p>
-                        {benefit.description && <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{benefit.description}</p>}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {product.description?.length ? (
-                <div className="mt-5 text-sm leading-relaxed text-muted-foreground">
-                  <PortableText value={product.description} />
-                </div>
-              ) : product.materials ? (
-                <p className="mt-5 text-sm leading-relaxed text-muted-foreground whitespace-pre-line">{product.materials}</p>
-              ) : null}
-
-              {product.materialFeatures && product.materialFeatures.length > 0 && (
-                <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
-                  {product.materialFeatures.slice(0, 4).map((feature, index) => (
-                    <div key={feature._key ?? `${feature.title}-${index}`} className="border border-atelier-line bg-background p-3">
-                      <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">{feature.title}</p>
-                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
+                  {benefits.slice(0, 4).map((benefit, index) => (
+                    <div key={benefit._key ?? `${benefit.title}-${index}`} className="border-b border-atelier-line p-4 md:border-b-0 md:border-r last:border-r-0">
+                      <p className="font-serif text-sm text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                        {benefit.title}
+                      </p>
+                      {benefit.description && <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{benefit.description}</p>}
                     </div>
                   ))}
                 </div>
               )}
             </div>
           </details>
-
-          {product.videoUrl && (
-            <div className="mt-4 border border-border bg-card p-3 md:p-4">
-              <ProductVideo url={product.videoUrl} title={product.name} />
-            </div>
-          )}
         </section>
 
-        {product.materialFeatures && product.materialFeatures.length > 0 && (
+        {/* SOBRE — texto descritivo */}
+        {(product.description?.length || product.materials) && (
           <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
             <details open className="border border-border bg-card">
               <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-                Características
-                <ChevronDown size={16} strokeWidth={1.4} />
-              </summary>
-              <div className="grid grid-cols-1 gap-0 p-4 md:grid-cols-2 md:p-6">
-                {product.materialFeatures.map((feature, index) => (
-                  <div key={feature._key ?? `${feature.title}-full-${index}`} className="border-b border-border py-4 md:px-4">
-                    <div className="flex gap-3">
-                      <Leaf size={17} strokeWidth={1.4} className="mt-0.5 text-brass" />
-                      <div>
-                        <h3 className="font-sans text-sm font-semibold text-foreground">{feature.title}</h3>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </details>
-          </section>
-        )}
-
-        {product.manufacturingSteps && product.manufacturingSteps.length > 0 && (
-          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <details open className="border border-border bg-card">
-              <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-                Fabricação
+                <span className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                  ✦ Sobre
+                </span>
                 <ChevronDown size={16} strokeWidth={1.4} />
               </summary>
               <div className="p-4 md:p-6">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {product.manufacturingSteps.map((step, index) => (
-                    <div key={step._key ?? `${step.title}-${index}`} className="border border-atelier-line bg-background p-4">
-                      <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-atelier-nav font-serif text-sm text-atelier-nav-foreground">
-                        {index + 1}
-                      </div>
-                      <h3 className="font-sans text-sm font-semibold text-foreground">{step.title}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
-                    </div>
-                  ))}
-                </div>
+                {product.description?.length ? (
+                  <div className="text-sm leading-relaxed text-muted-foreground">
+                    <PortableText value={product.description} />
+                  </div>
+                ) : product.materials ? (
+                  <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">{product.materials}</p>
+                ) : null}
               </div>
             </details>
           </section>
         )}
 
-        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-          <details open className="border border-border bg-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-              Informações técnicas
-              <ChevronDown size={16} strokeWidth={1.4} />
-            </summary>
-            <div className="p-4 md:p-6">
-              <div className="overflow-hidden border border-border">
-                {specificationRows.map((row, index) => (
-                  <div key={`${row.label}-${index}`} className="grid grid-cols-[42%_1fr] border-b border-border last:border-b-0 text-sm">
-                    <div className="bg-muted/35 px-3 py-2 text-muted-foreground">{row.label}</div>
-                    <div className="px-3 py-2 font-medium text-foreground">{row.value}</div>
-                  </div>
-                ))}
-              </div>
-              {product.shippingInfo && <p className="mt-4 border border-atelier-line bg-atelier-ivory p-3 text-xs leading-relaxed text-muted-foreground whitespace-pre-line">{product.shippingInfo}</p>}
+        {product.videoUrl && (
+          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <div className="border border-border bg-card p-3 md:p-4">
+              <ProductVideo url={product.videoUrl} title={product.name} />
             </div>
-          </details>
+          </section>
+        )}
+
+        {/* MATERIAIS — bloquinhos sempre visíveis */}
+        {product.materialFeatures && product.materialFeatures.length > 0 && (
+          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
+              ✦ Materiais
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {product.materialFeatures.map((feature, index) => (
+                <div key={feature._key ?? `${feature.title}-mat-${index}`} className="border border-atelier-line bg-atelier-ivory p-5">
+                  <h3 className="font-serif text-base text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* FABRICAÇÃO — bloquinhos numerados sempre visíveis */}
+        {product.manufacturingSteps && product.manufacturingSteps.length > 0 && (
+          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
+              ✦ Fabricação
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {product.manufacturingSteps.map((step, index) => (
+                <div key={step._key ?? `${step.title}-${index}`} className="border border-atelier-line bg-atelier-ivory p-5">
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brass/40 bg-background font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                    {index + 1}
+                  </div>
+                  <h3 className="font-serif text-base text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ESPECIFICAÇÕES */}
+        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+          <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
+            ✦ Especificações
+          </h2>
+          <div className="overflow-hidden border border-atelier-line">
+            {specificationRows.map((row, index) => (
+              <div key={`${row.label}-${index}`} className="grid grid-cols-[42%_1fr] border-b border-atelier-line last:border-b-0 text-sm">
+                <div className="bg-atelier-ivory px-4 py-3 font-serif text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>{row.label}</div>
+                <div className="px-4 py-3 text-muted-foreground">{row.value}</div>
+              </div>
+            ))}
+          </div>
+          {product.shippingInfo && <p className="mt-4 border border-atelier-line bg-atelier-ivory p-4 text-xs leading-relaxed text-muted-foreground whitespace-pre-line">{product.shippingInfo}</p>}
         </section>
 
-        <section id="avaliacoes" className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-          <details open className="border border-border bg-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-              Avaliações
-              <ChevronDown size={16} strokeWidth={1.4} />
-            </summary>
-            <div className="p-4 md:p-6">
-              {(product.reviews?.length || product.ratingCount) ? (
-                <ProductReviews average={product.ratingAverage} count={product.ratingCount} distribution={product.ratingDistribution} reviews={product.reviews} />
-              ) : (
-                <div className="flex flex-col gap-2 text-sm text-muted-foreground md:flex-row md:items-center">
-                  <Stars value={5} />
-                  <span>As avaliações deste produto podem ser cadastradas no Sanity.</span>
-                </div>
-              )}
-            </div>
-          </details>
-        </section>
+        {/* AVALIAÇÕES — só aparece se houver */}
+        {(product.reviews?.length || product.ratingCount) ? (
+          <section id="avaliacoes" className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
+              ✦ Avaliações
+            </h2>
+            <ProductReviews average={product.ratingAverage} count={product.ratingCount} distribution={product.ratingDistribution} reviews={product.reviews} />
+          </section>
+        ) : null}
 
         {product.relatedProducts?.length ? <RelatedProducts products={product.relatedProducts} /> : null}
 
