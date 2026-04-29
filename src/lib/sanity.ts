@@ -23,8 +23,10 @@ export function urlFor(source: SanityImageSource) {
 // ---------- Types ----------
 export interface SanityImage {
   _key?: string;
+  _type?: string;
   asset: { _ref: string; _type: "reference" };
   alt?: string;
+  caption?: string;
   hotspot?: { x: number; y: number };
 }
 
@@ -40,6 +42,13 @@ export interface Specification {
   value: string;
 }
 
+export interface ManufacturingStep {
+  _key?: string;
+  title: string;
+  description: string;
+  icon?: "ruler" | "frame" | "armchair" | "palette" | "check" | "truck";
+}
+
 export interface RelatedProductRef {
   _id: string;
   name: string;
@@ -53,16 +62,36 @@ export interface Product {
   _id: string;
   name: string;
   slug: { current: string };
+  category?: string;
+  sku?: string;
   price?: number;
   promotionalPrice?: number;
+  installmentCount?: number;
+  pixDiscount?: number;
   description?: PortableTextBlock[];
   gallery?: SanityImage[];
   videoUrl?: string;
+  weight?: number;
+  isAssembled?: boolean;
+  packageCount?: number;
+  warranty?: string;
+  materials?: string;
   specifications?: Specification[];
   shippingInfo?: string;
+  manufacturingSteps?: ManufacturingStep[];
   relatedProducts?: RelatedProductRef[];
   seoTitle?: string;
   seoDescription?: string;
+}
+
+export interface CatalogProduct {
+  _id: string;
+  name: string;
+  slug: { current: string };
+  category?: string;
+  price?: number;
+  promotionalPrice?: number;
+  mainImage?: SanityImage;
 }
 
 // ---------- Queries ----------
@@ -71,13 +100,23 @@ export const PRODUCT_BY_SLUG_QUERY = /* groq */ `
   _id,
   name,
   slug,
+  category,
+  sku,
   price,
   promotionalPrice,
+  installmentCount,
+  pixDiscount,
   description,
-  gallery[]{ _key, asset, alt, hotspot },
+  gallery[]{ _key, _type, asset, alt, hotspot },
   videoUrl,
+  weight,
+  isAssembled,
+  packageCount,
+  warranty,
+  materials,
   specifications[]{ _key, key, value },
   shippingInfo,
+  manufacturingSteps[]{ _key, title, description, icon },
   seoTitle,
   seoDescription,
   "relatedProducts": relatedProducts[]->{
@@ -88,5 +127,17 @@ export const PRODUCT_BY_SLUG_QUERY = /* groq */ `
     promotionalPrice,
     "mainImage": gallery[0]{ asset, alt }
   }
+}
+`;
+
+export const CATALOG_QUERY = /* groq */ `
+*[_type == "product" && defined(slug.current)] | order(_createdAt desc){
+  _id,
+  name,
+  slug,
+  category,
+  price,
+  promotionalPrice,
+  "mainImage": gallery[0]{ asset, alt }
 }
 `;
