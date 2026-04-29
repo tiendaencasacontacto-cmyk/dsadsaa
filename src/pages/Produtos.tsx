@@ -425,7 +425,13 @@ const Catalog = () => {
               {status === "ready" && filtered.length > 0 && (
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
                   {filtered.map((p, i) => (
-                    <ProductCard key={p._id} product={p} index={i} isMock={isEmpty} />
+                    <li key={p._id}>
+                      <ProductCard
+                        product={p}
+                        index={i}
+                        categoryLabel={p.category ? CATEGORY_LABELS[p.category] : undefined}
+                      />
+                    </li>
                   ))}
                 </ul>
               )}
@@ -471,7 +477,7 @@ const Catalog = () => {
           </div>
         )}
 
-        <TrustFooter />
+        <SiteFooter />
       </main>
     </>
   );
