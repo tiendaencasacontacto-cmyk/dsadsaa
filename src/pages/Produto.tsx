@@ -225,22 +225,30 @@ const ProductPage = () => {
             </div>
 
             <aside className="border border-border bg-card p-4 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] sm:p-5 lg:sticky lg:top-24">
-              <div className="mb-3 flex items-start justify-between gap-4">
+              <div className="mb-2 flex items-start justify-between gap-4">
                 <div>
                   {product.sku && <p className="mb-2 font-sans text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Código: {product.sku}</p>}
                   <h1 className="font-serif text-[1.35rem] font-normal leading-tight text-foreground md:text-2xl">
                     {product.name}
                   </h1>
+                  <p className="mt-2 inline-flex items-center gap-1.5 bg-emerald-50 px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Pronta entrega
+                  </p>
                 </div>
                 <WishlistHeart productId={product._id} productName={product.name} />
               </div>
 
-              <a href="#avaliacoes" className="mb-4 flex flex-wrap items-center gap-2 border-b border-border pb-3 text-xs text-muted-foreground hover:text-foreground">
-                <Stars value={ratingAvg || 5} />
-                <span>{ratingAvg ? ratingAvg.toFixed(1).replace(".", ",") : "5,0"}</span>
-                <span>·</span>
-                <span>{ratingCount || 0} avaliações</span>
-              </a>
+              {(product.reviews?.length || product.ratingCount) ? (
+                <a href="#avaliacoes" className="mb-4 flex flex-wrap items-center gap-2 border-b border-border pb-3 text-xs text-muted-foreground hover:text-foreground">
+                  <Stars value={ratingAvg || 5} />
+                  <span>{ratingAvg ? ratingAvg.toFixed(1).replace(".", ",") : "5,0"}</span>
+                  <span>·</span>
+                  <span>{ratingCount} avaliações</span>
+                </a>
+              ) : (
+                <div className="mb-4 border-b border-border pb-3" />
+              )}
 
               {price > 0 && (
                 <div className="border-b border-border pb-4">
@@ -266,34 +274,9 @@ const ProductPage = () => {
                 </div>
               )}
 
-              {product.woodFinishes && product.woodFinishes.length > 0 && (
-                <div className="border-b border-border pb-5">
-                  <WoodFinishSelector finishes={product.woodFinishes} />
-                </div>
-              )}
-
-              <div className="mt-4 flex items-center gap-3">
-                <span className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Quantidade</span>
-                <div className="ml-auto grid h-10 grid-cols-3 border border-border">
-                  <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex w-10 items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Diminuir quantidade">
-                    <Minus size={14} strokeWidth={1.4} />
-                  </button>
-                  <span className="flex w-10 items-center justify-center border-x border-border font-sans text-sm text-foreground">{quantity}</span>
-                  <button type="button" onClick={() => setQuantity((q) => q + 1)} className="flex w-10 items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Aumentar quantidade">
-                    <Plus size={14} strokeWidth={1.4} />
-                  </button>
-                </div>
+              <div className="border-b border-border pb-5">
+                <WoodFinishSelector finishes={product.woodFinishes} productName={product.name} />
               </div>
-
-              <a
-                href={`https://wa.me/555430675192?text=${encodeURIComponent(`Olá, tenho interesse no produto ${product.name}. Quantidade: ${quantity}.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 flex w-full items-center justify-center gap-2 bg-atelier-nav px-5 py-3.5 font-sans text-sm font-semibold text-atelier-nav-foreground transition-colors hover:bg-ink"
-              >
-                <ShoppingCart size={17} strokeWidth={1.5} />
-                Adicionar ao orçamento
-              </a>
 
               <WhatsAppCTA productName={product.name} />
 
