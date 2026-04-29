@@ -145,8 +145,7 @@ export const CepCalculator = ({
             </a>
           </div>
         )}
-      </div>
-    </section>
+    </>
   );
 
   if (variant === "inline") {
