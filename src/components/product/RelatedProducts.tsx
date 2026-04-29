@@ -37,7 +37,7 @@ export const RelatedProducts = ({ products }: Props) => {
               Produtos relacionados
             </h2>
           </div>
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => scrollBy(-1)}
@@ -55,7 +55,6 @@ export const RelatedProducts = ({ products }: Props) => {
               <ChevronRight size={18} strokeWidth={1.5} />
             </button>
           </div>
-        </div>
 
         <div
           ref={scrollerRef}
