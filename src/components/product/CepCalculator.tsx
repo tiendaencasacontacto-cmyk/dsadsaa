@@ -5,6 +5,8 @@ interface Props {
   productName: string;
   productSku?: string;
   phone?: string;
+  /** "section" = bloco de página inteira; "inline" = compacto p/ box de compra. */
+  variant?: "section" | "inline";
 }
 
 interface ViaCepResponse {
@@ -20,7 +22,12 @@ interface ViaCepResponse {
  * Calculadora de CEP via ViaCEP (gratuita, pública).
  * Mostra cidade/UF e abre WhatsApp para cotação personalizada de frete.
  */
-export const CepCalculator = ({ productName, productSku, phone = "555499923786" }: Props) => {
+export const CepCalculator = ({
+  productName,
+  productSku,
+  phone = "555499923786",
+  variant = "section",
+}: Props) => {
   const [cep, setCep] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ViaCepResponse | null>(null);
@@ -67,20 +74,27 @@ export const CepCalculator = ({ productName, productSku, phone = "555499923786" 
     return `https://wa.me/${phone}?text=${text}`;
   })();
 
-  return (
-    <section className="border-t border-ink/10 bg-background px-6 py-16 md:px-10 md:py-20">
-      <div className="mx-auto max-w-3xl">
-        <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— LOGÍSTICA & FRETE</p>
-        <h2
-          className="mt-4 font-serif text-3xl md:text-4xl font-light text-ink"
-          style={{ fontFamily: '"Playfair Display", serif' }}
-        >
-          Entrega personalizada.
-        </h2>
-        <p className="mt-4 max-w-xl font-sans text-sm font-light leading-relaxed text-ink/60">
-          Cada peça Mondez é entregue por logística dedicada. Informe seu CEP para confirmarmos a região
-          e prazo personalizado em conversa direta com o consultor.
+  const body = (
+    <>
+      {variant === "section" ? (
+        <>
+          <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— LOGÍSTICA & FRETE</p>
+          <h2
+            className="mt-4 font-serif text-3xl md:text-4xl font-light text-ink"
+            style={{ fontFamily: '"Playfair Display", serif' }}
+          >
+            Entrega personalizada.
+          </h2>
+          <p className="mt-4 max-w-xl font-sans text-sm font-light leading-relaxed text-ink/60">
+            Cada peça Mondez é entregue por logística dedicada. Informe seu CEP para confirmarmos a região
+            e prazo personalizado em conversa direta com o consultor.
+          </p>
+        </>
+      ) : (
+        <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">
+          Calcule o frete
         </p>
+      )}
 
         <form onSubmit={consult} className="mt-8 flex flex-col sm:flex-row gap-3 sm:items-end">
           <div className="flex-1">
@@ -132,6 +146,15 @@ export const CepCalculator = ({ productName, productSku, phone = "555499923786" 
           </div>
         )}
       </div>
+    </section>
+  );
+
+  if (variant === "inline") {
+    return <div className="w-full">{body}</div>;
+  }
+  return (
+    <section className="border-t border-ink/10 bg-background px-6 py-16 md:px-10 md:py-20">
+      <div className="mx-auto max-w-3xl">{body}</div>
     </section>
   );
 };
