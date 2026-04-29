@@ -3,17 +3,9 @@ import { Link, useParams } from "react-router-dom";
 import {
   ChevronDown,
   FileDown,
-  Heart,
-  Leaf,
   MessageCircle,
-  Minus,
-  Plus,
-  Ruler,
-  ShieldCheck,
-  ShoppingCart,
   Star,
   Truck,
-  Check,
 } from "lucide-react";
 
 import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product, type Benefit } from "@/lib/sanity";
@@ -32,16 +24,6 @@ import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
 import { SiteFooter } from "@/components/mondez/SiteFooter";
-
-const BENEFIT_ICONS = {
-  check: Check,
-  truck: Truck,
-  shield: ShieldCheck,
-  leaf: Leaf,
-  star: Star,
-  heart: Heart,
-  ruler: Ruler,
-} as const;
 
 const makeSanityDrivenBenefits = (product: Product): Benefit[] => {
   if (product.benefits?.length) return product.benefits;
