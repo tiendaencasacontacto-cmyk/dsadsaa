@@ -16,10 +16,10 @@ export const WhatsAppCTA = ({ productName, phone = "555430675192" }: Props) => {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-full bg-[#1A1A1A] text-white py-4 rounded-sm flex items-center justify-center gap-2 hover:bg-black transition-colors mt-8"
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-sm bg-atelier-nav px-5 py-3.5 text-atelier-nav-foreground transition-colors hover:bg-ink"
     >
       <MessageCircle size={18} strokeWidth={1.5} />
-      <span className="font-sans text-sm tracking-wide">
+      <span className="font-sans text-sm font-semibold tracking-wide">
         Tenho interesse via WhatsApp
       </span>
     </a>
