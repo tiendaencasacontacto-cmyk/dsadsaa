@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, X, ChevronRight } from "lucide-react";
 
 import { sanityClient, CATALOG_QUERY, type CatalogProduct } from "@/lib/sanity";
