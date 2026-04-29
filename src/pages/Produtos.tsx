@@ -4,11 +4,10 @@ import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, X, ChevronRight } from "lucide-react";
 
-import { sanityClient, CATALOG_QUERY, urlFor, type CatalogProduct } from "@/lib/sanity";
-import { formatBRL } from "@/lib/format";
+import { sanityClient, CATALOG_QUERY, type CatalogProduct } from "@/lib/sanity";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
-import { TrustFooter } from "@/components/mondez/TrustFooter";
-import { WishlistHeart } from "@/components/product/WishlistHeart";
+import { SiteFooter } from "@/components/mondez/SiteFooter";
+import { ProductCard } from "@/components/product/ProductCard";
 
 type SortKey = "recent" | "price-asc" | "price-desc";
 
