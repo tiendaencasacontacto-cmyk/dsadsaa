@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
-  Star,
+  ChevronDown,
   FileDown,
-  Check,
-  Truck,
-  ShieldCheck,
-  Leaf,
   Heart,
+  Leaf,
+  MessageCircle,
+  Minus,
+  Plus,
   Ruler,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
+  Check,
 } from "lucide-react";
 
 import { sanityClient, PRODUCT_BY_SLUG_QUERY, type Product, type Benefit } from "@/lib/sanity";
+import { formatBRL } from "@/lib/format";
 import { useViewContent } from "@/lib/pixel";
 
 import { ProductSeo } from "@/components/product/ProductSeo";
@@ -21,19 +26,12 @@ import { WhatsAppCTA } from "@/components/product/WhatsAppCTA";
 import { ProductVideo } from "@/components/product/ProductVideo";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { PortableText } from "@/components/product/PortableText";
-import { FinancialShowcase } from "@/components/product/FinancialShowcase";
 import { WoodFinishSelector } from "@/components/product/WoodFinishSelector";
 import { CepCalculator } from "@/components/product/CepCalculator";
 import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
 import { SiteFooter } from "@/components/mondez/SiteFooter";
-
-const ease = [0.76, 0, 0.24, 1] as const;
-const fadeUp = {
-  hidden: { y: 24, opacity: 0 },
-  show: { y: 0, opacity: 1, transition: { duration: 0.6, ease } },
-};
 
 const BENEFIT_ICONS = {
   check: Check,
@@ -45,18 +43,41 @@ const BENEFIT_ICONS = {
   ruler: Ruler,
 } as const;
 
-/** Defaults para a faixa de benefícios — usados se Sanity não tiver campo `benefits`. */
-const DEFAULT_BENEFITS: Benefit[] = [
-  { title: "Vai montado", description: "Pronto para uso ao chegar.", icon: "check" },
-  { title: "Frete dedicado", description: "Entrega cuidadosa em todo Brasil.", icon: "truck" },
-  { title: "Garantia 365 dias", description: "Cobertura total contra defeitos.", icon: "shield" },
-  { title: "Materiais nobres", description: "Madeira maciça e ferragens premium.", icon: "leaf" },
-];
+const makeSanityDrivenBenefits = (product: Product): Benefit[] => {
+  if (product.benefits?.length) return product.benefits;
+
+  return [
+    {
+      title: product.isAssembled ? "Vai montado" : "Montagem orientada",
+      description: product.isAssembled ? "Pronto para uso ao receber." : "Acompanha instruções e suporte.",
+      icon: "check",
+    },
+    product.shippingInfo
+      ? { title: "Entrega personalizada", description: product.shippingInfo.split("\n")[0], icon: "truck" }
+      : null,
+    product.warranty ? { title: "Garantia", description: product.warranty, icon: "shield" } : null,
+    product.materials ? { title: "Materiais selecionados", description: product.materials.split("\n")[0], icon: "leaf" } : null,
+  ].filter(Boolean) as Benefit[];
+};
+
+const Stars = ({ value, size = 13 }: { value: number; size?: number }) => (
+  <div className="flex items-center gap-0.5" aria-label={`${value} de 5 estrelas`}>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <Star
+        key={i}
+        size={size}
+        strokeWidth={1.2}
+        className={i < Math.round(value) ? "fill-atelier-star text-atelier-star" : "fill-muted text-muted"}
+      />
+    ))}
+  </div>
+);
 
 const ProductPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
+  const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     if (!slug) return;
@@ -87,10 +108,38 @@ const ProductPage = () => {
     contentId: product?._id,
   });
 
+  const pageData = useMemo(() => {
+    if (!product) return null;
+
+    const price = product.promotionalPrice ?? product.price ?? 0;
+    const hasDiscount = product.promotionalPrice != null && product.price != null && product.promotionalPrice < product.price;
+    const discountPct = hasDiscount ? Math.round(((product.price! - product.promotionalPrice!) / product.price!) * 100) : 0;
+    const installmentCount = product.installmentCount ?? 10;
+    const pixDiscount = product.pixDiscount ?? 10;
+    const ratingAvg = product.ratingAverage ?? (product.reviews?.length ? 5 : 0);
+    const ratingCount = product.ratingCount ?? product.reviews?.length ?? 0;
+    const benefits = makeSanityDrivenBenefits(product);
+
+    const specificationRows = [
+      product.sku ? { label: "Código", value: product.sku } : null,
+      product.dimensions ? { label: "Dimensões", value: product.dimensions } : null,
+      product.weight != null ? { label: "Peso", value: `${product.weight} kg` } : null,
+      product.materials ? { label: "Materiais", value: product.materials.split("\n")[0] } : null,
+      product.warranty ? { label: "Garantia", value: product.warranty } : null,
+      product.packageCount != null ? { label: "Volumes", value: String(product.packageCount) } : null,
+      { label: "Montagem", value: product.isAssembled ? "Produto entregue montado" : "Requer montagem" },
+      ...(product.specifications ?? []).map((spec) => ({ label: spec.key, value: spec.value })),
+    ].filter(Boolean) as { label: string; value: string }[];
+
+    const canonicalUrl = typeof window !== "undefined" ? `${window.location.origin}/produto/${product.slug.current}` : undefined;
+
+    return { price, hasDiscount, discountPct, installmentCount, pixDiscount, ratingAvg, ratingCount, benefits, specificationRows, canonicalUrl };
+  }, [product]);
+
   if (status === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-white">
-        <p className="font-sans text-[10px] tracking-[0.4em] text-neutral-500">CARREGANDO…</p>
+      <main className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-sans text-[10px] uppercase tracking-[0.35em] text-muted-foreground">Carregando…</p>
       </main>
     );
   }
@@ -99,16 +148,11 @@ const ProductPage = () => {
     return (
       <>
         <SiteHeader />
-        <main className="flex min-h-[70vh] flex-col items-center justify-center bg-white gap-6 px-6 text-center">
-          <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— 404</p>
-          <h1
-            className="font-serif text-3xl md:text-5xl text-neutral-900 font-light"
-            style={{ fontFamily: '"Playfair Display", serif' }}
-          >
-            Produto não encontrado.
-          </h1>
-          <Link to="/produtos" className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-900 hover:text-brass">
-            ← Ver catálogo
+        <main className="flex min-h-[70vh] flex-col items-center justify-center gap-6 bg-background px-6 text-center">
+          <p className="font-sans text-[10px] uppercase tracking-[0.35em] text-brass">Produto indisponível</p>
+          <h1 className="font-serif text-3xl font-normal text-foreground md:text-5xl">Produto não encontrado.</h1>
+          <Link to="/produtos" className="font-sans text-[11px] uppercase tracking-[0.25em] text-foreground hover:text-brass">
+            Voltar ao catálogo
           </Link>
         </main>
         <SiteFooter />
@@ -116,431 +160,312 @@ const ProductPage = () => {
     );
   }
 
-  if (status === "error" || !product) {
+  if (status === "error" || !product || !pageData) {
     return (
       <>
         <SiteHeader />
-        <main className="flex min-h-[70vh] items-center justify-center bg-white px-6 text-center">
-          <p className="font-sans text-sm text-neutral-700">
-            Não foi possível carregar este produto. Tente novamente em instantes.
-          </p>
+        <main className="flex min-h-[70vh] items-center justify-center bg-background px-6 text-center">
+          <p className="font-sans text-sm text-muted-foreground">Não foi possível carregar este produto. Tente novamente em instantes.</p>
         </main>
+        <SiteFooter />
       </>
     );
   }
 
-  const price = product.promotionalPrice ?? product.price ?? 0;
-  const installmentCount = product.installmentCount ?? 10;
-  const pixDiscount = product.pixDiscount ?? 10;
-  const canonicalUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/produto/${product.slug.current}` : undefined;
+  const {
+    price,
+    hasDiscount,
+    discountPct,
+    installmentCount,
+    pixDiscount,
+    ratingAvg,
+    ratingCount,
+    benefits,
+    specificationRows,
+    canonicalUrl,
+  } = pageData;
 
-  // Benefits — Sanity ou defaults
-  const benefits = product.benefits?.length ? product.benefits : DEFAULT_BENEFITS;
-
-  // Rating (Sanity ou fallback)
-  const ratingAvg = product.ratingAverage ?? 5;
-  const ratingCount =
-    product.ratingCount ??
-    (product.reviews?.length ?? 0);
-
-  // Linhas da tabela técnica (mescla campos fixos + specifications dinâmicas)
-  const baseRows: { label: string; value: string }[] = [];
-  if (product.sku) baseRows.push({ label: "Código", value: product.sku });
-  if (product.weight != null) baseRows.push({ label: "Peso (kg)", value: String(product.weight) });
-  if (product.dimensions) baseRows.push({ label: "Dimensões", value: product.dimensions });
-  if (product.materials) baseRows.push({ label: "Materiais", value: product.materials.split("\n")[0] });
-  if (product.warranty) baseRows.push({ label: "Garantia", value: product.warranty });
-  baseRows.push({ label: "Vai montado", value: product.isAssembled ? "Sim" : "Não — acompanha manual" });
-  if (product.packageCount != null) baseRows.push({ label: "Qtd. de embalagens", value: String(product.packageCount) });
-
-  const extraRows = (product.specifications ?? []).map((s) => ({ label: s.key, value: s.value }));
-  const techRows = [...baseRows, ...extraRows];
-
-  const hasDiscount =
-    product.promotionalPrice != null &&
-    product.price != null &&
-    product.promotionalPrice < product.price;
-  const discountPct = hasDiscount
-    ? Math.round(((product.price! - product.promotionalPrice!) / product.price!) * 100)
-    : 0;
+  const installmentValue = installmentCount > 0 && price > 0 ? price / installmentCount : 0;
+  const pixPrice = pixDiscount > 0 && price > 0 ? price * (1 - pixDiscount / 100) : 0;
 
   return (
     <>
       <ProductSeo product={product} canonicalUrl={canonicalUrl} />
       <SiteHeader />
 
-      <main className="bg-white text-neutral-900">
-        {/* ===================================================== */}
-        {/* CONTAINER GLOBAL                                        */}
-        {/* ===================================================== */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-6 md:pt-10">
-          {/* Breadcrumb */}
-          <nav aria-label="breadcrumb" className="pb-6">
-            <ol className="flex flex-wrap items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">
-              <li>
-                <Link to="/" className="hover:text-brass transition-colors">Início</Link>
-              </li>
-              <li className="text-neutral-300">/</li>
-              <li>
-                <Link to="/produtos" className="hover:text-brass transition-colors">Catálogo</Link>
-              </li>
-              {product.category && (
-                <>
-                  <li className="text-neutral-300">/</li>
-                  <li className="text-brass">{product.category}</li>
-                </>
-              )}
+      <main className="bg-background text-foreground">
+        <div className="border-y border-atelier-line bg-atelier-nav text-atelier-nav-foreground">
+          <div className="mx-auto flex max-w-[1180px] items-center justify-center gap-6 overflow-x-auto px-4 py-2 scrollbar-none md:justify-between">
+            {["Móveis", "Iluminação", "Decoração", "Ambientes", "Outlet"].map((item) => (
+              <Link key={item} to="/produtos" className="flex-shrink-0 font-sans text-[10px] uppercase tracking-[0.22em] opacity-80 transition-opacity hover:opacity-100">
+                {item}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <section className="mx-auto max-w-[1180px] px-3 py-5 sm:px-4 md:py-8 lg:px-0">
+          <nav aria-label="breadcrumb" className="mb-3 px-1">
+            <ol className="flex flex-wrap items-center gap-2 font-sans text-[10px] text-muted-foreground">
+              <li><Link to="/" className="hover:text-brass">Início</Link></li>
+              <li>/</li>
+              <li><Link to="/produtos" className="hover:text-brass">Produtos</Link></li>
+              {product.category && <li className="text-foreground">/ {product.category}</li>}
             </ol>
           </nav>
 
-          {/* ===================================================== */}
-          {/* HERO — split 7/5                                        */}
-          {/* ===================================================== */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Galeria */}
-            <motion.div
-              initial="hidden"
-              animate="show"
-              variants={fadeUp}
-              className="lg:col-span-7"
-            >
-              <ProductGalleryHero images={product.gallery || []} productName={product.name} />
-            </motion.div>
-
-            {/* Buy Box sticky */}
-            <motion.aside
-              initial="hidden"
-              animate="show"
-              variants={fadeUp}
-              transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start"
-            >
-              {product.category && (
-                <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.4em] text-brass">
-                  — {product.category}
-                </p>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(360px,0.9fr)] lg:items-start">
+            <div className="relative">
+              {hasDiscount && (
+                <div className="absolute left-3 top-3 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-center font-sans text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-alabaster shadow-md">
+                  {discountPct}%<br />off
+                </div>
               )}
+              <ProductGalleryHero images={product.gallery || []} productName={product.name} />
+            </div>
 
-              <div className="flex items-start justify-between gap-4">
-                <h1
-                  className="font-serif text-2xl sm:text-3xl lg:text-4xl font-light leading-[1.1] text-neutral-900"
-                  style={{ fontFamily: '"Playfair Display", serif' }}
-                >
-                  {product.name}
-                </h1>
+            <aside className="border border-border bg-card p-4 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] sm:p-5 lg:sticky lg:top-24">
+              <div className="mb-3 flex items-start justify-between gap-4">
+                <div>
+                  {product.sku && <p className="mb-2 font-sans text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Código: {product.sku}</p>}
+                  <h1 className="font-serif text-[1.35rem] font-normal leading-tight text-foreground md:text-2xl">
+                    {product.name}
+                  </h1>
+                </div>
                 <WishlistHeart productId={product._id} productName={product.name} />
               </div>
 
-              {/* SKU + rating + estoque */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                {product.sku && (
-                  <p className="font-sans text-[11px] uppercase tracking-[0.3em] text-neutral-400">
-                    SKU · {product.sku}
-                  </p>
-                )}
-                <a
-                  href="#avaliacoes"
-                  className="flex items-center gap-1 hover:opacity-80 transition-opacity"
-                  aria-label={`Avaliação ${ratingAvg} estrelas`}
-                >
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={13}
-                      strokeWidth={1.2}
-                      className={
-                        i < Math.round(ratingAvg)
-                          ? "fill-amber-400 text-amber-400"
-                          : "fill-neutral-200 text-neutral-200"
-                      }
-                    />
-                  ))}
-                  <span className="ml-2 font-sans text-[11px] text-neutral-600">
-                    ({ratingCount} {ratingCount === 1 ? "avaliação" : "avaliações"})
-                  </span>
-                </a>
-                <span className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                  Pronta entrega
-                </span>
-              </div>
+              <a href="#avaliacoes" className="mb-4 flex flex-wrap items-center gap-2 border-b border-border pb-3 text-xs text-muted-foreground hover:text-foreground">
+                <Stars value={ratingAvg || 5} />
+                <span>{ratingAvg ? ratingAvg.toFixed(1).replace(".", ",") : "5,0"}</span>
+                <span>·</span>
+                <span>{ratingCount || 0} avaliações</span>
+              </a>
 
-              {/* Bloco de Preço */}
               {price > 0 && (
-                <div className="mt-6">
+                <div className="border-b border-border pb-4">
                   {hasDiscount && (
-                    <div className="flex items-center gap-3 mb-1">
-                      <span className="font-sans text-sm text-neutral-400 line-through">
-                        R$ {Number(product.price).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                      </span>
-                      <span className="bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm">
-                        -{discountPct}%
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="font-sans text-xs text-muted-foreground line-through">{formatBRL(product.price!)}</span>
+                      <span className="bg-atelier-sale px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-[0.12em] text-foreground">
+                        {discountPct}% off
                       </span>
                     </div>
                   )}
-                  <FinancialShowcase
-                    price={price}
-                    originalPrice={undefined}
-                    installmentCount={installmentCount}
-                    pixDiscount={pixDiscount}
-                  />
+                  <p className="font-serif text-3xl font-normal leading-none text-foreground md:text-4xl">{formatBRL(price)}</p>
+                  {installmentCount > 0 && (
+                    <p className="mt-2 font-sans text-xs text-muted-foreground">
+                      em até <strong className="font-semibold text-foreground">{installmentCount}x de {formatBRL(installmentValue)}</strong> sem juros
+                    </p>
+                  )}
+                  {pixDiscount > 0 && (
+                    <p className="mt-1 font-sans text-xs text-muted-foreground">
+                      ou <strong className="font-semibold text-foreground">{formatBRL(pixPrice)}</strong> no Pix
+                    </p>
+                  )}
                 </div>
               )}
 
-              {/* Catálogo de Acabamentos */}
               {product.woodFinishes && product.woodFinishes.length > 0 && (
-                <div className="mt-8">
-                  <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-neutral-400 mb-3">
-                    Catálogo de Acabamentos
-                  </p>
+                <div className="border-b border-border pb-5">
                   <WoodFinishSelector finishes={product.woodFinishes} />
                 </div>
               )}
 
-              {/* CTA principal */}
-              <div className="mt-8">
-                <WhatsAppCTA productName={product.name} />
-                <p className="mt-3 text-center font-sans text-[10px] tracking-[0.3em] text-neutral-500">
-                  RESPOSTA EM ATÉ 1H ÚTIL
-                </p>
-
-                {/* PDF — link sutil */}
-                {product.pdfUrl && (
-                  <a
-                    href={product.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 flex items-center justify-center gap-2 font-sans text-[11px] uppercase tracking-[0.3em] text-neutral-600 hover:text-brass transition-colors"
-                  >
-                    <FileDown size={14} strokeWidth={1.3} />
-                    Baixar ficha técnica (PDF)
-                  </a>
-                )}
+              <div className="mt-4 flex items-center gap-3">
+                <span className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Quantidade</span>
+                <div className="ml-auto grid h-10 grid-cols-3 border border-border">
+                  <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex w-10 items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Diminuir quantidade">
+                    <Minus size={14} strokeWidth={1.4} />
+                  </button>
+                  <span className="flex w-10 items-center justify-center border-x border-border font-sans text-sm text-foreground">{quantity}</span>
+                  <button type="button" onClick={() => setQuantity((q) => q + 1)} className="flex w-10 items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Aumentar quantidade">
+                    <Plus size={14} strokeWidth={1.4} />
+                  </button>
+                </div>
               </div>
 
-              {/* CEP */}
-              <div className="mt-10 border-t border-neutral-200 pt-8">
-                <CepCalculator
-                  productName={product.name}
-                  productSku={product.sku}
-                  variant="inline"
-                />
-              </div>
-            </motion.aside>
-          </section>
-        </div>
+              <a
+                href={`https://wa.me/555430675192?text=${encodeURIComponent(`Olá, tenho interesse no produto ${product.name}. Quantidade: ${quantity}.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex w-full items-center justify-center gap-2 bg-atelier-nav px-5 py-3.5 font-sans text-sm font-semibold text-atelier-nav-foreground transition-colors hover:bg-ink"
+              >
+                <ShoppingCart size={17} strokeWidth={1.5} />
+                Adicionar ao orçamento
+              </a>
 
-        {/* ===================================================== */}
-        {/* FAIXA DE BENEFÍCIOS — verde (estilo referência)         */}
-        {/* ===================================================== */}
-        <div className="w-full bg-[#F4F8F2] border-y border-emerald-100 mt-16">
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {benefits.map((b, i) => {
-                const Icon = BENEFIT_ICONS[b.icon ?? "check"] ?? Check;
-                return (
-                  <div key={b._key ?? i} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center">
-                      <Icon size={16} strokeWidth={2} />
-                    </span>
-                    <div>
-                      <h4 className="font-bold text-sm text-neutral-900 leading-tight">
-                        {b.title}
-                      </h4>
-                      {b.description && (
-                        <p className="text-xs text-neutral-600 mt-1 leading-relaxed">
-                          {b.description}
-                        </p>
-                      )}
-                    </div>
+              <WhatsAppCTA productName={product.name} />
+
+              <div className="mt-4 border border-atelier-line bg-atelier-ivory p-3">
+                <div className="flex items-start gap-3">
+                  <Truck size={18} strokeWidth={1.4} className="mt-0.5 text-brass" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-foreground">Aproveite a entrega dedicada</p>
+                    {product.shippingInfo && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{product.shippingInfo.split("\n")[0]}</p>}
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <CepCalculator productName={product.name} productSku={product.sku} variant="inline" />
+              </div>
+
+              {product.pdfUrl && (
+                <a href={product.pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 font-sans text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-brass">
+                  <FileDown size={14} strokeWidth={1.4} />
+                  Baixar ficha técnica
+                </a>
+              )}
+            </aside>
           </div>
-        </div>
+        </section>
 
-        {/* ===================================================== */}
-        {/* DESCRIÇÃO / SOBRE                                       */}
-        {/* ===================================================== */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
-          <section className="py-16 md:py-20">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4">
-                <p className="font-sans text-[10px] tracking-[0.4em] text-brass">✦ SOBRE</p>
-                <h2
-                  className="mt-4 font-serif text-3xl md:text-4xl font-light text-neutral-900 leading-[1.05]"
-                  style={{ fontFamily: '"Playfair Display", serif' }}
-                >
-                  Por dentro <span className="italic text-brass">desta peça.</span>
-                </h2>
-              </div>
-              <div className="lg:col-span-8">
-                {product.description?.length ? (
-                  <div className="leading-relaxed">
-                    <PortableText value={product.description} />
-                  </div>
-                ) : (
-                  <p className="font-sans text-base font-light leading-relaxed text-neutral-700">
-                    Peça desenhada para integrar funcionalidade, durabilidade e elegância.
-                    Acabamento autoral, materiais nobres selecionados e curadoria Mondez em cada detalhe.
-                  </p>
-                )}
-              </div>
+        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+          <details open className="border border-border bg-card shadow-[0_2px_12px_hsl(var(--ink)/0.04)]">
+            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              Descrição do produto
+              <ChevronDown size={16} strokeWidth={1.4} />
+            </summary>
+            <div className="p-4 md:p-6">
+              <h2 className="font-serif text-xl font-normal leading-snug text-foreground md:text-2xl">{product.name}</h2>
+              {benefits.length > 0 && (
+                <div className="mt-5 grid grid-cols-1 border border-atelier-line bg-atelier-ivory md:grid-cols-4">
+                  {benefits.slice(0, 4).map((benefit, index) => {
+                    const Icon = BENEFIT_ICONS[benefit.icon ?? "check"] ?? Check;
+                    return (
+                      <div key={benefit._key ?? `${benefit.title}-${index}`} className="border-b border-atelier-line p-3 md:border-b-0 md:border-r last:border-r-0">
+                        <Icon size={17} strokeWidth={1.5} className="mb-2 text-brass" />
+                        <p className="font-sans text-xs font-semibold text-foreground">{benefit.title}</p>
+                        {benefit.description && <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{benefit.description}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {product.description?.length ? (
+                <div className="mt-5 text-sm leading-relaxed text-muted-foreground">
+                  <PortableText value={product.description} />
+                </div>
+              ) : product.materials ? (
+                <p className="mt-5 text-sm leading-relaxed text-muted-foreground whitespace-pre-line">{product.materials}</p>
+              ) : null}
+
+              {product.materialFeatures && product.materialFeatures.length > 0 && (
+                <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
+                  {product.materialFeatures.slice(0, 4).map((feature, index) => (
+                    <div key={feature._key ?? `${feature.title}-${index}`} className="border border-atelier-line bg-background p-3">
+                      <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">{feature.title}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          </section>
+          </details>
 
-          {/* Vídeo (se houver) */}
           {product.videoUrl && (
-            <div className="pb-16">
+            <div className="mt-4 border border-border bg-card p-3 md:p-4">
               <ProductVideo url={product.videoUrl} title={product.name} />
             </div>
           )}
-        </div>
+        </section>
 
-        {/* ===================================================== */}
-        {/* MATERIAIS — cards (vem do Sanity materialFeatures)      */}
-        {/* ===================================================== */}
         {product.materialFeatures && product.materialFeatures.length > 0 && (
-          <div className="w-full bg-[#F9F8F6] py-16 md:py-20">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6">
-              <h2
-                className="font-serif text-2xl md:text-3xl text-neutral-900 mb-10"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                <span className="text-brass">✦</span> Materiais
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-12">
-                {product.materialFeatures.map((m, i) => (
-                  <div key={m._key ?? i}>
-                    <h3 className="font-bold text-neutral-900">{m.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                      {m.description}
-                    </p>
+          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <details open className="border border-border bg-card">
+              <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                Características
+                <ChevronDown size={16} strokeWidth={1.4} />
+              </summary>
+              <div className="grid grid-cols-1 gap-0 p-4 md:grid-cols-2 md:p-6">
+                {product.materialFeatures.map((feature, index) => (
+                  <div key={feature._key ?? `${feature.title}-full-${index}`} className="border-b border-border py-4 md:px-4">
+                    <div className="flex gap-3">
+                      <Leaf size={17} strokeWidth={1.4} className="mt-0.5 text-brass" />
+                      <div>
+                        <h3 className="font-sans text-sm font-semibold text-foreground">{feature.title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
-              {product.materials && (
-                <p className="mt-12 max-w-3xl text-sm leading-relaxed text-neutral-600 whitespace-pre-line">
-                  {product.materials}
-                </p>
+            </details>
+          </section>
+        )}
+
+        {product.manufacturingSteps && product.manufacturingSteps.length > 0 && (
+          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+            <details open className="border border-border bg-card">
+              <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                Fabricação
+                <ChevronDown size={16} strokeWidth={1.4} />
+              </summary>
+              <div className="p-4 md:p-6">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {product.manufacturingSteps.map((step, index) => (
+                    <div key={step._key ?? `${step.title}-${index}`} className="border border-atelier-line bg-background p-4">
+                      <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-atelier-nav font-serif text-sm text-atelier-nav-foreground">
+                        {index + 1}
+                      </div>
+                      <h3 className="font-sans text-sm font-semibold text-foreground">{step.title}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
+          </section>
+        )}
+
+        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+          <details open className="border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              Informações técnicas
+              <ChevronDown size={16} strokeWidth={1.4} />
+            </summary>
+            <div className="p-4 md:p-6">
+              <div className="overflow-hidden border border-border">
+                {specificationRows.map((row, index) => (
+                  <div key={`${row.label}-${index}`} className="grid grid-cols-[42%_1fr] border-b border-border last:border-b-0 text-sm">
+                    <div className="bg-muted/35 px-3 py-2 text-muted-foreground">{row.label}</div>
+                    <div className="px-3 py-2 font-medium text-foreground">{row.value}</div>
+                  </div>
+                ))}
+              </div>
+              {product.shippingInfo && <p className="mt-4 border border-atelier-line bg-atelier-ivory p-3 text-xs leading-relaxed text-muted-foreground whitespace-pre-line">{product.shippingInfo}</p>}
+            </div>
+          </details>
+        </section>
+
+        <section id="avaliacoes" className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
+          <details open className="border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              Avaliações
+              <ChevronDown size={16} strokeWidth={1.4} />
+            </summary>
+            <div className="p-4 md:p-6">
+              {(product.reviews?.length || product.ratingCount) ? (
+                <ProductReviews average={product.ratingAverage} count={product.ratingCount} distribution={product.ratingDistribution} reviews={product.reviews} />
+              ) : (
+                <div className="flex flex-col gap-2 text-sm text-muted-foreground md:flex-row md:items-center">
+                  <Stars value={5} />
+                  <span>As avaliações deste produto podem ser cadastradas no Sanity.</span>
+                </div>
               )}
             </div>
-          </div>
-        )}
+          </details>
+        </section>
 
-        {/* ===================================================== */}
-        {/* FABRICAÇÃO — etapas numeradas (Sanity)                  */}
-        {/* ===================================================== */}
-        {product.manufacturingSteps && product.manufacturingSteps.length > 0 && (
-          <div className="w-full bg-white py-16 md:py-20">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6">
-              <h2
-                className="font-serif text-2xl md:text-3xl text-neutral-900 mb-10"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                <span className="text-brass">✦</span> Fabricação
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {product.manufacturingSteps.map((s, i) => (
-                  <div key={s._key ?? i}>
-                    <div
-                      className="w-12 h-12 rounded-full border border-neutral-300 bg-[#F9F8F6] flex items-center justify-center font-serif text-xl text-neutral-800 mb-5"
-                      style={{ fontFamily: '"Playfair Display", serif' }}
-                    >
-                      {i + 1}
-                    </div>
-                    <h3 className="font-bold text-neutral-900">{s.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                      {s.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {product.relatedProducts?.length ? <RelatedProducts products={product.relatedProducts} /> : null}
 
-        {/* ===================================================== */}
-        {/* ESPECIFICAÇÕES — tabela técnica                         */}
-        {/* ===================================================== */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
-          <section id="ficha-tecnica" className="max-w-4xl mx-auto py-16">
-            <h2
-              className="font-serif text-2xl md:text-3xl text-neutral-900 mb-8"
-              style={{ fontFamily: '"Playfair Display", serif' }}
-            >
-              <span className="text-brass">✦</span> Especificações
-            </h2>
-            <div className="border-t border-neutral-200">
-              {techRows.map((r, i) => (
-                <div
-                  key={`${r.label}-${i}`}
-                  className="grid grid-cols-2 py-3 sm:py-4 border-b border-neutral-200 text-sm"
-                >
-                  <span className="text-neutral-500">{r.label}</span>
-                  <span className="text-neutral-900 font-medium">{r.value}</span>
-                </div>
-              ))}
-            </div>
-            {product.shippingInfo && (
-              <p className="mt-10 text-sm leading-relaxed text-neutral-600 whitespace-pre-line">
-                {product.shippingInfo}
-              </p>
-            )}
-          </section>
-
-          {/* ===================================================== */}
-          {/* AVALIAÇÕES                                              */}
-          {/* ===================================================== */}
-          {(product.reviews?.length || product.ratingCount) ? (
-            <section id="avaliacoes" className="max-w-4xl mx-auto py-16">
-              <h2
-                className="font-serif text-2xl md:text-3xl text-neutral-900 mb-8"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                <span className="text-brass">✦</span> Avaliações
-              </h2>
-              <ProductReviews
-                average={product.ratingAverage}
-                count={product.ratingCount}
-                distribution={product.ratingDistribution}
-                reviews={product.reviews}
-              />
-            </section>
-          ) : null}
-
-          {/* ===================================================== */}
-          {/* BANNER GARANTIA                                         */}
-          {/* ===================================================== */}
-          <section className="my-16 md:my-20">
-            <div className="bg-ink p-10 text-center text-alabaster md:p-16 rounded-sm">
-              <ShieldCheck size={32} strokeWidth={1} className="mx-auto text-brass" />
-              <p className="mt-4 font-sans text-[10px] uppercase tracking-[0.4em] text-brass">
-                ✦ Garantia Mondez
-              </p>
-              <h2
-                className="mx-auto mt-5 max-w-2xl font-serif text-2xl md:text-4xl font-light leading-[1.1]"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                Garantia de <span className="italic text-brass">365 dias</span> e devolução
-                gratuita em até 7 dias.
-              </h2>
-              <p className="mx-auto mt-5 max-w-xl font-sans text-sm font-light text-alabaster/70">
-                Se algo não estiver perfeito, nossa curadoria assume. Tranquilidade total
-                para você receber, viver e decidir.
-              </p>
-            </div>
-          </section>
+        <div className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 bg-brass px-2 py-5 text-atelier-nav-foreground shadow-lg lg:block [writing-mode:vertical-rl]">
+          <a href={`https://wa.me/555430675192?text=${encodeURIComponent(`Olá, tenho interesse no produto ${product.name}.`)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.2em]">
+            <MessageCircle size={14} strokeWidth={1.5} /> Atendimento
+          </a>
         </div>
-
-        {/* ===================================================== */}
-        {/* RELACIONADOS — carrossel                                */}
-        {/* ===================================================== */}
-        {product.relatedProducts?.length ? (
-          <RelatedProducts products={product.relatedProducts} />
-        ) : null}
 
         <SiteFooter />
       </main>

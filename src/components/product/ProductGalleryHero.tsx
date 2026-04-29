@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { urlFor, type SanityImage } from "@/lib/sanity";
 
 interface Props {
@@ -20,14 +21,17 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
 
   const main = images[active] || images[0];
 
+  const previous = () => setActive((i) => (i - 1 + images.length) % images.length);
+  const next = () => setActive((i) => (i + 1) % images.length);
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="relative border border-border bg-card p-3 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] md:p-4">
       {/* Imagem mestre */}
       <button
         type="button"
-        onClick={() => setActive((i) => (i + 1) % images.length)}
+        onClick={next}
         aria-label="Ver próxima imagem"
-        className="group relative block w-full overflow-hidden bg-secondary rounded-sm"
+        className="group relative block w-full overflow-hidden bg-card"
       >
         <img
           src={urlFor(main).width(1600).quality(92).url()}
@@ -35,18 +39,34 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="block aspect-[4/5] w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
+          className="block aspect-[4/3] w-full object-contain transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
         />
-        {images.length > 1 && (
-          <span className="pointer-events-none absolute bottom-4 right-4 bg-ink/70 px-3 py-1 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster">
-            {String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-          </span>
-        )}
       </button>
+
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={previous}
+            aria-label="Imagem anterior"
+            className="absolute left-0 top-1/2 z-10 hidden h-9 w-8 -translate-y-1/2 items-center justify-center bg-ink/70 text-alabaster transition-colors hover:bg-ink md:flex"
+          >
+            <ChevronLeft size={16} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Próxima imagem"
+            className="absolute right-0 top-1/2 z-10 hidden h-9 w-8 -translate-y-1/2 items-center justify-center bg-ink/70 text-alabaster transition-colors hover:bg-ink md:flex"
+          >
+            <ChevronRight size={16} strokeWidth={1.5} />
+          </button>
+        </>
+      )}
 
       {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-5">
+        <div className="mt-4 flex gap-3 overflow-x-auto pb-1 scrollbar-none">
           {images.map((img, i) => {
             const isActive = i === active;
             return (
@@ -56,10 +76,10 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
                 onClick={() => setActive(i)}
                 aria-label={`Mostrar imagem ${i + 1}`}
                 aria-pressed={isActive}
-                className={`relative aspect-square overflow-hidden bg-secondary transition-all ${
+                className={`relative h-16 w-20 flex-shrink-0 overflow-hidden border bg-secondary transition-all sm:h-20 sm:w-24 ${
                   isActive
-                    ? "ring-2 ring-brass ring-offset-2 ring-offset-background"
-                    : "opacity-70 hover:opacity-100"
+                    ? "border-brass"
+                    : "border-transparent opacity-80 hover:opacity-100"
                 }`}
               >
                 <img
