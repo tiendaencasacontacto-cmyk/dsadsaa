@@ -54,19 +54,12 @@ export const Collections = () => {
       </div>
 
       <article className="mx-auto grid max-w-7xl grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-        {ITEMS.map((it, i) => (
-          <motion.a
-            key={it.tag}
-            href={it.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="hover"
-            initial={{ y: 80, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 1.2, ease, delay: i * 0.15 }}
-            className={`group relative block w-full overflow-hidden ${it.offset}`}
-          >
+        {ITEMS.map((it, i) => {
+          const commonProps = {
+            "data-cursor": "hover",
+            className: `group relative block w-full overflow-hidden ${it.offset}`,
+          };
+          const inner = (
             <div className="relative aspect-[4/5] w-full overflow-hidden md:aspect-[3/4]">
               <img
                 src={it.img}
@@ -90,24 +83,44 @@ export const Collections = () => {
                   {it.title}
                 </h3>
                 <p className="mt-3 max-w-md font-sans text-sm font-light leading-relaxed text-white/80">{it.desc}</p>
-                <div className="mt-6 flex items-center gap-6">
-                  <span className="flex items-center gap-3">
-                    <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#A38A58]">Acessar</span>
-                    <span className="block h-[1px] w-10 bg-[#A38A58] transition-all duration-700 group-hover:w-20" />
-                  </span>
-                  <Link
-                    to={`/produto/${it.slug}`}
-                    onClick={(e) => e.stopPropagation()}
-                    data-cursor="hover"
-                    className="relative z-30 font-sans text-[10px] uppercase tracking-[0.3em] text-white/80 underline-offset-4 hover:text-[#A38A58] hover:underline"
-                  >
-                    Ver detalhes →
-                  </Link>
+                <div className="mt-6 flex items-center gap-3">
+                  <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#A38A58]">{it.cta}</span>
+                  <span className="block h-[1px] w-10 bg-[#A38A58] transition-all duration-700 group-hover:w-20" />
                 </div>
               </div>
             </div>
-          </motion.a>
-        ))}
+          );
+
+          const motionProps = {
+            initial: { y: 80, opacity: 0 },
+            whileInView: { y: 0, opacity: 1 },
+            viewport: { once: true, amount: 0.25 },
+            transition: { duration: 1.2, ease, delay: i * 0.15 },
+          };
+
+          if (it.internal) {
+            return (
+              <motion.div key={it.tag} {...motionProps} {...commonProps}>
+                <Link to={it.href} className="block" data-cursor="hover">
+                  {inner}
+                </Link>
+              </motion.div>
+            );
+          }
+
+          return (
+            <motion.a
+              key={it.tag}
+              href={it.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              {...motionProps}
+              {...commonProps}
+            >
+              {inner}
+            </motion.a>
+          );
+        })}
       </article>
     </section>
   );
