@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, X, Heart } from "lucide-react";
-import logo from "@/assets/mondez-logo-full.webp";
+import logoLight from "@/assets/mondez-logo-full.webp";
+import logoDark from "@/assets/mondez-logo-dark.png";
 import { useWishlist } from "@/hooks/use-wishlist";
 
 interface Props {
-  /** light = bg alabaster (default). transparent = sobreposto a hero (apenas Home topo). */
-  variant?: "light" | "transparent";
+  /** light = bg alabaster (default). transparent = sobreposto a hero (apenas Home topo). dark = logo preto (catálogo/produto). */
+  variant?: "light" | "transparent" | "dark";
 }
 
 const COLLECTIONS: { label: string; cat: string; desc: string }[] = [
@@ -78,7 +79,7 @@ export const SiteHeader = ({ variant = "light" }: Props) => {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 md:px-10 md:py-5">
         <Link to="/" aria-label="Mondez Mobiliário — Início" className="flex items-center">
-          <img src={logo} alt="Mondez Mobiliário" className="h-10 md:h-12 w-auto" />
+          <img src={variant === "transparent" ? logoLight : logoDark} alt="Mondez Mobiliário" className="h-9 md:h-11 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-10 md:flex">
