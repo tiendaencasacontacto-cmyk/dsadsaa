@@ -1,6 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Instagram, Facebook, MessageCircle, ArrowRight, ShieldCheck, Lock, BadgeCheck } from "lucide-react";
+import {
+  Instagram,
+  Facebook,
+  MessageCircle,
+  ArrowRight,
+  ShieldCheck,
+  Lock,
+  BadgeCheck,
+  Truck,
+  CreditCard,
+  RotateCcw,
+  Headphones,
+} from "lucide-react";
 import logo from "@/assets/mondez-logo-full.webp";
 
 const COLUMNS = [
@@ -42,11 +54,16 @@ const COLUMNS = [
   },
 ];
 
+const SERVICE_STRIP = [
+  { icon: Truck, title: "Frete dedicado", desc: "Sul, SP e RJ" },
+  { icon: CreditCard, title: "12x sem juros", desc: "ou 10% off no Pix" },
+  { icon: RotateCcw, title: "7 dias para troca", desc: "Devolução grátis" },
+  { icon: Headphones, title: "Atendimento humano", desc: "Consultoria dedicada" },
+];
+
 /**
- * Rodapé de alto padrão Mondez.
- * - Top: bloco centralizado de Newsletter
- * - Meio: 4 colunas de links
- * - Base: branding tipográfico forte + trust signals
+ * Rodapé Mondez — Atelier Clássico.
+ * Estrutura: faixa de serviços · newsletter · 4 colunas · trust · marca · copy.
  */
 export const SiteFooter = () => {
   const [email, setEmail] = useState("");
@@ -62,9 +79,24 @@ export const SiteFooter = () => {
 
   return (
     <footer className="bg-ink text-alabaster/70">
+      {/* SERVICE STRIP — bege ivory acima do escuro */}
+      <div className="bg-atelier-ivory text-foreground">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4 md:px-10">
+          {SERVICE_STRIP.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="flex items-start gap-3">
+              <Icon size={22} strokeWidth={1.4} className="mt-0.5 flex-shrink-0 text-brass" />
+              <div className="min-w-0">
+                <p className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-foreground">{title}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* NEWSLETTER */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto max-w-3xl px-6 py-24 md:py-28 text-center">
+        <div className="mx-auto max-w-3xl px-6 py-20 md:py-24 text-center">
           <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-brass">— Carta Mondez</p>
           <h2
             className="mt-5 font-serif text-3xl md:text-5xl font-light leading-[1.1] text-alabaster"
@@ -79,7 +111,7 @@ export const SiteFooter = () => {
 
           <form
             onSubmit={submit}
-            className="mt-10 flex flex-col sm:flex-row items-stretch gap-0 max-w-xl mx-auto"
+            className="mx-auto mt-10 flex max-w-xl flex-col items-stretch gap-0 sm:flex-row"
           >
             <input
               type="email"
@@ -102,7 +134,7 @@ export const SiteFooter = () => {
 
       {/* COLUNAS */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-12 gap-x-10 px-6 py-20 md:grid-cols-4 md:px-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-12 gap-x-10 px-6 py-16 md:grid-cols-4 md:px-10">
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-brass">{col.title}</p>
@@ -136,7 +168,7 @@ export const SiteFooter = () => {
 
       {/* TRUST STRIP */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-8 px-6 py-8 md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6 py-8 md:px-10">
           <span className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/60">
             <Lock size={14} strokeWidth={1.4} className="text-brass" /> SSL Seguro
           </span>
@@ -154,7 +186,7 @@ export const SiteFooter = () => {
 
       {/* BRANDING BASE */}
       <div className="bg-ink">
-        <div className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
+        <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-20">
           <h3
             className="font-serif text-5xl md:text-7xl lg:text-[8rem] font-light leading-[0.95] text-alabaster/15 select-none"
             style={{ fontFamily: '"Playfair Display", serif' }}
@@ -184,7 +216,7 @@ export const SiteFooter = () => {
               <MessageCircle size={18} strokeWidth={1.2} />
             </a>
           </div>
-          <div className="flex items-center gap-6 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/50">
+          <div className="flex flex-wrap items-center justify-center gap-4 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/50 md:gap-6">
             <span>© 2026 Mondez · Caxias do Sul, RS</span>
             <Link to="/admin" className="hover:text-brass transition-colors">Admin</Link>
           </div>
