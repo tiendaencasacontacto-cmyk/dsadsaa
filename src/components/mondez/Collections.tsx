@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import capsula from "@/assets/imgur/capsula.webp";
 import alfaiataria from "@/assets/collection-alfaiataria.webp";
 
@@ -13,6 +14,7 @@ const ITEMS = [
     img: capsula,
     alt: "Mesa de jantar de alto padrão com cadeiras de design autoral à pronta entrega em Caxias do Sul",
     href: "https://api.whatsapp.com/send/?phone=555499923786&text=Ol%C3%A1%2C+tenho+interesse+em+pe%C3%A7as+%C3%A0+pronta+entrega+da+C%C3%A1psula+Mondez.&type=phone_number&app_absent=0",
+    slug: "capsula-pronta-entrega",
     offset: "",
   },
   {
@@ -23,6 +25,7 @@ const ITEMS = [
     img: alfaiataria,
     alt: "Sofá modular sob medida em sala de estar de alto padrão na Serra Gaúcha",
     href: "https://api.whatsapp.com/send/?phone=555499923786&text=Ol%C3%A1%2C+gostaria+de+iniciar+um+projeto+sob+medida+%28Alfaiataria+de+Interiores%29.&type=phone_number&app_absent=0",
+    slug: "alfaiataria-sob-medida",
     offset: "md:mt-32",
   },
 ];
@@ -85,9 +88,19 @@ export const Collections = () => {
                   {it.title}
                 </h3>
                 <p className="mt-3 max-w-md font-sans text-sm font-light leading-relaxed text-white/80">{it.desc}</p>
-                <div className="mt-6 flex items-center gap-3">
-                  <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#A38A58]">Acessar</span>
-                  <span className="block h-[1px] w-10 bg-[#A38A58] transition-all duration-700 group-hover:w-20" />
+                <div className="mt-6 flex items-center gap-6">
+                  <span className="flex items-center gap-3">
+                    <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#A38A58]">Acessar</span>
+                    <span className="block h-[1px] w-10 bg-[#A38A58] transition-all duration-700 group-hover:w-20" />
+                  </span>
+                  <Link
+                    to={`/produto/${it.slug}`}
+                    onClick={(e) => e.stopPropagation()}
+                    data-cursor="hover"
+                    className="relative z-30 font-sans text-[10px] uppercase tracking-[0.3em] text-white/80 underline-offset-4 hover:text-[#A38A58] hover:underline"
+                  >
+                    Ver detalhes →
+                  </Link>
                 </div>
               </div>
             </div>
