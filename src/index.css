@@ -54,6 +54,9 @@
     -webkit-font-smoothing: antialiased;
   }
   /* Cursor: usar sempre o padrão do SO em todo o site. */
+  html, body, * { cursor: auto !important; }
+  a, button, [role="button"], input[type="submit"], input[type="button"], label[for], summary { cursor: pointer !important; }
+  input[type="text"], input[type="email"], input[type="search"], input[type="tel"], input[type="number"], textarea { cursor: text !important; }
   ::selection { background: hsl(var(--brass)); color: hsl(var(--alabaster)); }
 }
 
