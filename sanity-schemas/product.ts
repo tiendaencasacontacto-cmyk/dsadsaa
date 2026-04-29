@@ -166,6 +166,13 @@ export const product = defineType({
       group: "details",
     }),
     defineField({
+      name: "dimensions",
+      title: "Dimensões",
+      description: "Ex: 220 × 95 × 78 cm (L × P × A).",
+      type: "string",
+      group: "details",
+    }),
+    defineField({
       name: "isAssembled",
       title: "Vai montado?",
       type: "boolean",
@@ -193,6 +200,41 @@ export const product = defineType({
       type: "string",
       description: "Ex: Eucalipto Reflorestado, Linho Belga, Latão Escovado.",
       group: "details",
+    }),
+    defineField({
+      name: "woodFinishes",
+      title: "Tons de madeira / Acabamentos",
+      description: "Amostras visuais de acabamento. Se vazio, exibe 3 padrão (Mel, Ébano, Nogueira).",
+      type: "array",
+      group: "details",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "finish",
+          fields: [
+            defineField({
+              name: "label",
+              title: "Nome do tom",
+              type: "string",
+              validation: (R) => R.required(),
+            }),
+            defineField({
+              name: "swatch",
+              title: "Amostra (imagem)",
+              type: "image",
+              options: { hotspot: true },
+            }),
+            defineField({
+              name: "hex",
+              title: "Cor HEX (fallback se sem imagem)",
+              type: "string",
+              description: "Ex: #8B5A2B",
+            }),
+          ],
+          preview: { select: { title: "label", subtitle: "hex", media: "swatch" } },
+        }),
+      ],
+      validation: (R) => R.max(8),
     }),
     defineField({
       name: "specifications",

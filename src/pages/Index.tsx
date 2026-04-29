@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { Hero } from "@/components/mondez/Hero";
 
 // Above-the-fold: eager. Everything else is code-split.
-const Cursor = lazy(() => import("@/components/mondez/Cursor").then((m) => ({ default: m.Cursor })));
 const Preloader = lazy(() => import("@/components/mondez/Preloader").then((m) => ({ default: m.Preloader })));
 const SmoothScroll = lazy(() => import("@/components/mondez/SmoothScroll").then((m) => ({ default: m.SmoothScroll })));
 const Manifesto = lazy(() => import("@/components/mondez/Manifesto").then((m) => ({ default: m.Manifesto })));
@@ -15,11 +14,10 @@ const Footer = lazy(() => import("@/components/mondez/Footer").then((m) => ({ de
 
 const Index = () => {
   return (
-    <div className="cursor-luxury">
+    <div>
       <Suspense fallback={null}>
         <SmoothScroll />
         <Preloader />
-        <Cursor />
       </Suspense>
       <div className="grain-overlay" aria-hidden />
       <main className="bg-background text-ink overflow-hidden">

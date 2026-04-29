@@ -14,6 +14,9 @@ import { PortableText } from "@/components/product/PortableText";
 import { FinancialShowcase } from "@/components/product/FinancialShowcase";
 import { ProductSpecsTable } from "@/components/product/ProductSpecsTable";
 import { ManufacturingGrid } from "@/components/product/ManufacturingGrid";
+import { WoodFinishSelector } from "@/components/product/WoodFinishSelector";
+import { CepCalculator } from "@/components/product/CepCalculator";
+import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { SiteHeader } from "@/components/mondez/SiteHeader";
 import { TrustFooter } from "@/components/mondez/TrustFooter";
 
@@ -136,18 +139,27 @@ const ProductPage = () => {
                   — {product.category}
                 </p>
               )}
-              <h1
-                className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-[1.05] text-ink"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                {product.name}
-              </h1>
+              <div className="flex items-start justify-between gap-4">
+                <h1
+                  className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-[1.05] text-ink"
+                  style={{ fontFamily: '"Playfair Display", serif' }}
+                >
+                  {product.name}
+                </h1>
+                <WishlistHeart productId={product._id} productName={product.name} />
+              </div>
 
-              {product.sku && (
-                <p className="mt-3 font-sans text-[11px] uppercase tracking-[0.3em] text-ink/40">
-                  SKU · {product.sku}
-                </p>
-              )}
+              <div className="mt-3 flex items-center gap-4">
+                {product.sku && (
+                  <p className="font-sans text-[11px] uppercase tracking-[0.3em] text-ink/40">
+                    SKU · {product.sku}
+                  </p>
+                )}
+                <span className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                  Pronta entrega
+                </span>
+              </div>
 
               {price > 0 && (
                 <FinancialShowcase
@@ -157,6 +169,8 @@ const ProductPage = () => {
                   pixDiscount={pixDiscount}
                 />
               )}
+
+              <WoodFinishSelector finishes={product.woodFinishes} />
 
               <div className="mt-10">
                 <WhatsAppCTA productName={product.name} />
@@ -213,11 +227,13 @@ const ProductPage = () => {
         {/* 5 Etapas de Fabricação */}
         <ManufacturingGrid steps={product.manufacturingSteps} />
 
-        {/* Frete */}
+        {/* Calculadora de CEP + WhatsApp */}
+        <CepCalculator productName={product.name} productSku={product.sku} />
+
         {product.shippingInfo && (
-          <section className="border-t border-ink/10 bg-background px-6 py-16 md:px-10">
+          <section className="border-t border-ink/10 bg-background px-6 py-12 md:px-10">
             <div className="mx-auto max-w-3xl">
-              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— FRETE & ENTREGA</p>
+              <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— PRAZO & CONDIÇÕES</p>
               <p className="mt-6 whitespace-pre-line font-sans text-sm text-ink/70 leading-relaxed">
                 {product.shippingInfo}
               </p>

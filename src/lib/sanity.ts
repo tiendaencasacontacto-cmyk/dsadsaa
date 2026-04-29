@@ -49,6 +49,13 @@ export interface ManufacturingStep {
   icon?: "ruler" | "frame" | "armchair" | "palette" | "check" | "truck";
 }
 
+export interface WoodFinish {
+  _key?: string;
+  label: string;
+  swatch?: SanityImage;
+  hex?: string;
+}
+
 export interface RelatedProductRef {
   _id: string;
   name: string;
@@ -72,10 +79,12 @@ export interface Product {
   gallery?: SanityImage[];
   videoUrl?: string;
   weight?: number;
+  dimensions?: string;
   isAssembled?: boolean;
   packageCount?: number;
   warranty?: string;
   materials?: string;
+  woodFinishes?: WoodFinish[];
   specifications?: Specification[];
   shippingInfo?: string;
   manufacturingSteps?: ManufacturingStep[];
@@ -92,6 +101,7 @@ export interface CatalogProduct {
   price?: number;
   promotionalPrice?: number;
   mainImage?: SanityImage;
+  secondaryImage?: SanityImage;
 }
 
 // ---------- Queries ----------
@@ -110,10 +120,12 @@ export const PRODUCT_BY_SLUG_QUERY = /* groq */ `
   gallery[]{ _key, _type, asset, alt, hotspot },
   videoUrl,
   weight,
+  dimensions,
   isAssembled,
   packageCount,
   warranty,
   materials,
+  woodFinishes[]{ _key, label, swatch, hex },
   specifications[]{ _key, key, value },
   shippingInfo,
   manufacturingSteps[]{ _key, title, description, icon },
@@ -138,6 +150,7 @@ export const CATALOG_QUERY = /* groq */ `
   category,
   price,
   promotionalPrice,
-  "mainImage": gallery[0]{ asset, alt }
+  "mainImage": gallery[0]{ asset, alt },
+  "secondaryImage": gallery[1]{ asset, alt }
 }
 `;

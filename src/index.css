@@ -53,12 +53,7 @@
     font-weight: 300;
     -webkit-font-smoothing: antialiased;
   }
-  /* Cursor custom só em rotas marcadas com .cursor-luxury (Home) */
-  .cursor-luxury,
-  .cursor-luxury a,
-  .cursor-luxury button,
-  .cursor-luxury [role="button"],
-  .cursor-luxury .cursor-magnetic { cursor: none; }
+  /* Cursor: usar sempre o padrão do SO em todo o site. */
   ::selection { background: hsl(var(--brass)); color: hsl(var(--alabaster)); }
 }
 
