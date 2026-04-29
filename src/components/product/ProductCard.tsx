@@ -24,6 +24,8 @@ interface Props {
   index?: number;
   showCategoryLabel?: boolean;
   categoryLabel?: string;
+  /** Versão compacta para carrosséis (título menor, sem espaço extra) */
+  compact?: boolean;
 }
 
 const ease = [0.76, 0, 0.24, 1] as const;
@@ -33,6 +35,7 @@ export const ProductCard = ({
   index = 0,
   showCategoryLabel = true,
   categoryLabel,
+  compact = false,
 }: Props) => {
   const price = product.promotionalPrice ?? product.price;
   const installment = price ? price / 10 : 0;
@@ -48,7 +51,7 @@ export const ProductCard = ({
       className="h-full"
     >
       <Link to={`/produto/${product.slug.current}`} className="group block h-full">
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-secondary">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-100">
           {hasMain ? (
             <>
               <img
@@ -83,27 +86,36 @@ export const ProductCard = ({
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className={compact ? "mt-3" : "mt-5"}>
           {showCategoryLabel && (categoryLabel || product.category) && (
             <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-brass">
               {categoryLabel || product.category}
             </p>
           )}
           <h3
-            className="mt-2 font-serif text-xl font-light text-ink leading-tight transition-colors group-hover:text-brass"
+            className={`mt-1.5 font-serif font-light text-ink leading-tight transition-colors group-hover:text-brass ${
+              compact ? "text-sm md:text-base" : "text-xl"
+            }`}
             style={{ fontFamily: '"Playfair Display", serif' }}
           >
             {product.name}
           </h3>
           {price != null && (
-            <div className="mt-3">
-              <p className="font-sans text-base text-ink">
+            <div className={compact ? "mt-2" : "mt-3"}>
+              <p className={`font-sans text-ink ${compact ? "text-sm" : "text-base"}`}>
                 <span className="font-medium">{formatBRL(price)}</span>
-                <span className="text-ink/40 font-light"> à vista</span>
+                {!compact && <span className="text-ink/40 font-light"> à vista</span>}
               </p>
-              <p className="mt-1 font-sans text-[11px] text-ink/45">
-                ou 10x de {formatBRL(installment)} sem juros
-              </p>
+              {!compact && (
+                <p className="mt-1 font-sans text-[11px] text-ink/45">
+                  ou 10x de {formatBRL(installment)} sem juros
+                </p>
+              )}
+              {compact && (
+                <p className="mt-0.5 font-sans text-[10px] text-ink/45">
+                  10x de {formatBRL(installment)}
+                </p>
+              )}
             </div>
           )}
         </div>
