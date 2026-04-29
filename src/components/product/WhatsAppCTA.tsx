@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 interface Props {
@@ -13,21 +12,16 @@ export const WhatsAppCTA = ({ productName, phone = "555430675192" }: Props) => {
   const href = `https://wa.me/${phone}?text=${text}`;
 
   return (
-    <motion.a
+    <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      data-cursor="hover"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.3, ease: [0.76, 0, 0.24, 1] }}
-      className="group relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-md bg-ink py-5 text-alabaster shadow-[0_8px_24px_-12px_rgba(0,0,0,0.4)] transition-all duration-500 ease-luxury hover:bg-brass hover:shadow-[0_12px_32px_-12px_rgba(163,138,88,0.6)]"
+      className="w-full bg-[#1A1A1A] text-white py-4 rounded-sm flex items-center justify-center gap-2 hover:bg-black transition-colors mt-8"
     >
-      {/* subtle pulse ring */}
-      <MessageCircle size={18} strokeWidth={1.4} className="relative z-10" />
-      <span className="relative z-10 font-sans text-[11px] uppercase tracking-[0.3em]">
+      <MessageCircle size={18} strokeWidth={1.5} />
+      <span className="font-sans text-sm tracking-wide">
         Tenho interesse via WhatsApp
       </span>
-    </motion.a>
+    </a>
   );
 };
