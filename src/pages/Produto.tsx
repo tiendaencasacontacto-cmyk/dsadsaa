@@ -433,28 +433,28 @@ const ProductPage = () => {
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
 
           {/* ===================================================== */}
-          {/* 4. ESPECIFICAÇÕES — tabela grid limpa                   */}
+          {/* 4. ESPECIFICAÇÕES — ficha técnica de luxo               */}
           {/* ===================================================== */}
-          <section id="ficha-tecnica" className="py-16">
+          <section id="ficha-tecnica" className="max-w-4xl mx-auto px-6 py-16">
             <h2
-              className="font-serif text-2xl mb-6 text-stone-900"
+              className="font-serif text-2xl text-neutral-900 mb-8"
               style={{ fontFamily: '"Playfair Display", serif' }}
             >
               <span className="text-brass">✦</span> Especificações
             </h2>
-            <div className="border-t border-stone-200">
+            <div>
               {techRows.map((r) => (
                 <div
                   key={r.label}
-                  className="grid grid-cols-2 border-b border-stone-200 py-3 text-sm"
+                  className="grid grid-cols-2 py-4 border-b border-neutral-200 text-sm"
                 >
-                  <span className="font-sans text-stone-500">{r.label}</span>
-                  <span className="font-sans text-stone-900 font-medium">{r.value}</span>
+                  <span className="text-neutral-500">{r.label}</span>
+                  <span className="text-neutral-900 font-medium">{r.value}</span>
                 </div>
               ))}
             </div>
             {product.shippingInfo && (
-              <p className="mt-10 max-w-3xl font-sans text-sm leading-relaxed text-stone-600 whitespace-pre-line">
+              <p className="mt-10 text-sm leading-relaxed text-neutral-600 whitespace-pre-line">
                 {product.shippingInfo}
               </p>
             )}
