@@ -27,7 +27,7 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
         type="button"
         onClick={() => setActive((i) => (i + 1) % images.length)}
         aria-label="Ver próxima imagem"
-        className="group relative block w-full overflow-hidden bg-secondary"
+        className="group relative block w-full overflow-hidden bg-secondary rounded-sm"
       >
         <img
           src={urlFor(main).width(1600).quality(92).url()}
@@ -35,7 +35,7 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="block h-auto w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
+          className="block aspect-[4/5] w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
         />
         {images.length > 1 && (
           <span className="pointer-events-none absolute bottom-4 right-4 bg-ink/70 px-3 py-1 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster">
