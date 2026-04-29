@@ -303,18 +303,18 @@ const ProductPage = () => {
           </section>
 
           {/* ===================================================== */}
-          {/* BARRA DE BENEFÍCIOS — full width line                  */}
+          {/* 1. BARRA DE BENEFÍCIOS                                  */}
           {/* ===================================================== */}
-          <section className="my-16 grid grid-cols-2 gap-8 border-y border-gray-200 py-12 md:grid-cols-4">
+          <section className="border-y border-stone-200 py-10 my-12 grid grid-cols-2 md:grid-cols-4 gap-8">
             {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="flex flex-col items-start gap-3">
-                  <Icon size={28} strokeWidth={1} className="shrink-0 text-brass" />
-                  <p className="font-sans font-bold text-sm text-ink leading-tight">
+                <div key={b.title} className="flex flex-col items-start gap-2">
+                  <Icon size={24} strokeWidth={1.5} className="shrink-0 text-stone-800" />
+                  <p className="font-sans font-bold text-stone-900 leading-tight mt-2">
                     {b.title}
                   </p>
-                  <p className="font-sans text-sm font-light text-ink/55 leading-relaxed">
+                  <p className="font-sans text-sm text-stone-500 leading-relaxed">
                     {b.subtitle}
                   </p>
                 </div>
@@ -360,65 +360,59 @@ const ProductPage = () => {
           )}
 
           {/* ===================================================== */}
-          {/* MATERIAIS — grid 2x2                                    */}
+          {/* 2. MATERIAIS — card off-white                           */}
           {/* ===================================================== */}
-          <section className="border-t border-gray-200 py-20 md:py-24">
-            <DossieEyebrow>MATERIAIS</DossieEyebrow>
-            <h2
-              className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
-              style={{ fontFamily: '"Playfair Display", serif' }}
-            >
-              Composição & origem.
-            </h2>
-            <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
-              {MATERIAL_BLOCKS.map((m) => (
-                <div key={m.title}>
-                  <h3
-                    className="font-serif text-xl font-light text-ink"
-                    style={{ fontFamily: '"Playfair Display", serif' }}
-                  >
-                    {m.title}
-                  </h3>
-                  <p className="mt-3 font-sans text-sm font-light leading-relaxed text-ink/70">
-                    {m.text}
-                  </p>
-                </div>
-              ))}
+          <section className="my-16">
+            <div className="bg-[#F9F8F6] p-12 rounded-sm">
+              <h2
+                className="font-serif text-2xl mb-8 text-stone-900"
+                style={{ fontFamily: '"Playfair Display", serif' }}
+              >
+                <span className="text-brass">✦</span> Materiais
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                {MATERIAL_BLOCKS.map((m) => (
+                  <div key={m.title}>
+                    <h3 className="font-sans font-bold text-stone-900">
+                      {m.title}
+                    </h3>
+                    <p className="mt-2 font-sans text-sm leading-relaxed text-stone-600">
+                      {m.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {product.materials && (
+                <p className="mt-10 max-w-3xl font-sans text-sm leading-relaxed text-stone-600 whitespace-pre-line">
+                  {product.materials}
+                </p>
+              )}
             </div>
-            {product.materials && (
-              <p className="mt-12 max-w-3xl font-sans text-sm font-light leading-relaxed text-ink/60 whitespace-pre-line">
-                {product.materials}
-              </p>
-            )}
           </section>
 
           {/* ===================================================== */}
-          {/* FABRICAÇÃO — linha do tempo                             */}
+          {/* 3. FABRICAÇÃO — círculos                                */}
           {/* ===================================================== */}
-          <section className="border-t border-gray-200 py-20 md:py-24">
-            <DossieEyebrow>FABRICAÇÃO</DossieEyebrow>
+          <section className="bg-white py-12">
             <h2
-              className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
+              className="font-serif text-2xl mb-10 text-stone-900"
               style={{ fontFamily: '"Playfair Display", serif' }}
             >
-              Quatro etapas, <span className="italic text-brass">um ofício.</span>
+              <span className="text-brass">✦</span> Fabricação
             </h2>
-            <div className="mt-14 flex flex-col justify-between gap-8 md:flex-row">
+            <div className="flex flex-col md:flex-row gap-8 justify-between">
               {FAB_STEPS.map((s) => (
                 <div key={s.n} className="flex-1">
                   <div
-                    className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center font-serif text-xl mb-4 text-ink"
+                    className="w-12 h-12 rounded-full bg-[#F9F8F6] flex items-center justify-center font-serif text-xl text-stone-800 mb-4 border border-stone-200"
                     style={{ fontFamily: '"Playfair Display", serif' }}
                   >
                     {s.n}
                   </div>
-                  <h3
-                    className="font-serif text-xl font-light text-ink"
-                    style={{ fontFamily: '"Playfair Display", serif' }}
-                  >
+                  <h3 className="font-sans font-bold text-stone-900">
                     {s.title}
                   </h3>
-                  <p className="mt-3 font-sans text-sm font-light leading-relaxed text-ink/65">
+                  <p className="mt-2 font-sans text-sm leading-relaxed text-stone-600">
                     {s.text}
                   </p>
                 </div>
@@ -427,89 +421,33 @@ const ProductPage = () => {
           </section>
 
           {/* ===================================================== */}
-          {/* ESPECIFICAÇÕES — lista rápida                           */}
+          {/* 4. ESPECIFICAÇÕES — tabela grid limpa                   */}
           {/* ===================================================== */}
-          <section className="border-t border-gray-200 py-20 md:py-24">
-            <DossieEyebrow>ESPECIFICAÇÕES</DossieEyebrow>
+          <section id="ficha-tecnica" className="py-16">
             <h2
-              className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
+              className="font-serif text-2xl mb-6 text-stone-900"
               style={{ fontFamily: '"Playfair Display", serif' }}
             >
-              Resumo rápido.
+              <span className="text-brass">✦</span> Especificações
             </h2>
-            <dl className="mt-10 grid gap-x-12 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Gaveta</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">Integrada</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Estrutura</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">Eucalipto maciço</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Acabamento</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">Verniz fosco PU</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Garantia</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">365 dias Mondez</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Devolução</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">Gratuita em 7 dias</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[10px] uppercase tracking-[0.3em] text-ink/40">Entrega</dt>
-                <dd className="mt-2 font-sans text-sm text-ink">
-                  Frete grátis Sul/SP/RJ acima de {formatBRL(5490)}
-                </dd>
-              </div>
-            </dl>
+            <div className="border-t border-stone-200">
+              {techRows.map((r) => (
+                <div
+                  key={r.label}
+                  className="grid grid-cols-2 border-b border-stone-200 py-3 text-sm"
+                >
+                  <span className="font-sans text-stone-500">{r.label}</span>
+                  <span className="font-sans text-stone-900 font-medium">{r.value}</span>
+                </div>
+              ))}
+            </div>
             {product.shippingInfo && (
-              <p className="mt-10 max-w-3xl font-sans text-sm font-light leading-relaxed text-ink/60 whitespace-pre-line">
+              <p className="mt-10 max-w-3xl font-sans text-sm leading-relaxed text-stone-600 whitespace-pre-line">
                 {product.shippingInfo}
               </p>
             )}
           </section>
 
-          {/* ===================================================== */}
-          {/* TABELA DE CARACTERÍSTICAS — HTML real                   */}
-          {/* ===================================================== */}
-          <section id="ficha-tecnica" className="border-t border-gray-200 py-20 md:py-24">
-            <DossieEyebrow>FICHA TÉCNICA</DossieEyebrow>
-            <h2
-              className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
-              style={{ fontFamily: '"Playfair Display", serif' }}
-            >
-              Características.
-            </h2>
-
-            <div className="mt-12 overflow-x-auto">
-              <table className="w-full border-collapse font-sans text-sm">
-                <thead>
-                  <tr className="border-y border-gray-300">
-                    {techRows.map((r) => (
-                      <th
-                        key={r.label}
-                        className="px-4 py-4 text-left text-[10px] font-medium uppercase tracking-[0.2em] text-ink/50"
-                      >
-                        {r.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-gray-200">
-                    {techRows.map((r) => (
-                      <td key={r.label} className="px-4 py-5 text-ink/85 align-top">
-                        {r.value}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
 
           {/* ===================================================== */}
           {/* BANNER GARANTIA                                         */}
