@@ -296,131 +296,170 @@ const ProductPage = () => {
           </div>
         </section>
 
-        {/* DESCRIÇÃO — sem ícones, títulos dourados, com bloquinhos de benefícios */}
-        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-          <details open className="border border-border bg-card shadow-[0_2px_12px_hsl(var(--ink)/0.04)]">
-            <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-              <span className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
-                ✦ Descrição do produto
-              </span>
-              <ChevronDown size={16} strokeWidth={1.4} />
-            </summary>
-            <div className="p-4 md:p-6">
-              <h2 className="font-serif text-xl font-normal leading-snug text-foreground md:text-2xl">{product.name}</h2>
+        {/* === SEÇÕES UNIFICADAS — todos os títulos no mesmo estilo === */}
+        {(() => {
+          const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+            <h2
+              className="mb-6 font-serif text-2xl font-normal text-brass md:text-3xl"
+              style={{ fontFamily: '"Playfair Display", serif' }}
+            >
+              ✦ {children}
+            </h2>
+          );
 
-              {benefits.length > 0 && (
-                <div className="mt-5 grid grid-cols-1 border border-atelier-line bg-atelier-ivory md:grid-cols-4">
-                  {benefits.slice(0, 4).map((benefit, index) => (
-                    <div key={benefit._key ?? `${benefit.title}-${index}`} className="border-b border-atelier-line p-4 md:border-b-0 md:border-r last:border-r-0">
-                      <p className="font-serif text-sm text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
-                        {benefit.title}
-                      </p>
-                      {benefit.description && <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{benefit.description}</p>}
+          const DEFAULT_MATERIALS: MaterialFeature[] = [
+            { title: "Madeira Maciça", description: "Eucalipto maciço selecionado — estrutura que sustenta décadas." },
+            { title: "Pés Luís XV", description: "Pés cabriolé — curva dupla do vocabulário clássico francês." },
+            { title: "Couro Natural", description: "Couro natural no tampo — superfície de escrita nobre que desenvolve pátina." },
+            { title: "Apliques em Metal", description: "Bronze, latão ou dourado aplicados à mão." },
+          ];
+
+          const DEFAULT_STEPS: ManufacturingStep[] = [
+            { title: "Seleção da Madeira", description: "Eucalipto inspecionado para grão uniforme." },
+            { title: "Marcenaria & Pés", description: "Estrutura montada com encaixes precisos. Pés torneados ou cabriolé trabalhados individualmente." },
+            { title: "Marchetaria & Entalhes", description: "Incrustação manual ou entalhes — o processo mais demorado." },
+            { title: "Acabamento do Tampo", description: "Couro natural aplicado e tensionado. Melhora com o uso." },
+            { title: "Acabamento Final", description: "Múltiplas camadas curadas. Folha de ouro, laqueado, envelhecido ou verniz." },
+          ];
+
+          const materials = product.materialFeatures && product.materialFeatures.length > 0
+            ? product.materialFeatures
+            : DEFAULT_MATERIALS;
+          const steps = product.manufacturingSteps && product.manufacturingSteps.length > 0
+            ? product.manufacturingSteps
+            : DEFAULT_STEPS;
+
+          return (
+            <>
+              {/* DESCRIÇÃO — bloquinhos de benefícios */}
+              <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                <SectionTitle>Descrição do produto</SectionTitle>
+                {benefits.length > 0 && (
+                  <div className="grid grid-cols-1 border border-atelier-line bg-atelier-ivory md:grid-cols-4">
+                    {benefits.slice(0, 4).map((benefit, index) => (
+                      <div
+                        key={benefit._key ?? `${benefit.title}-${index}`}
+                        className="border-b border-atelier-line p-5 last:border-r-0 md:border-b-0 md:border-r"
+                      >
+                        <p className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                          {benefit.title}
+                        </p>
+                        {benefit.description && (
+                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{benefit.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* SOBRE — texto descritivo */}
+              {(product.description?.length || product.materials) && (
+                <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                  <SectionTitle>Sobre</SectionTitle>
+                  <div className="border border-atelier-line bg-card p-5 md:p-7">
+                    {product.description?.length ? (
+                      <div className="text-sm leading-relaxed text-muted-foreground">
+                        <PortableText value={product.description} />
+                      </div>
+                    ) : product.materials ? (
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{product.materials}</p>
+                    ) : null}
+                  </div>
+                </section>
+              )}
+
+              {product.videoUrl && (
+                <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                  <div className="border border-atelier-line bg-card p-3 md:p-4">
+                    <ProductVideo url={product.videoUrl} title={product.name} />
+                  </div>
+                </section>
+              )}
+
+              {/* MATERIAIS & CONSTRUÇÃO */}
+              <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                <SectionTitle>Materiais &amp; Construção</SectionTitle>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {materials.map((feature, index) => (
+                    <div
+                      key={feature._key ?? `${feature.title}-mat-${index}`}
+                      className="border border-atelier-line bg-atelier-ivory p-5"
+                    >
+                      <h3 className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
+                        {feature.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </details>
-        </section>
+              </section>
 
-        {/* SOBRE — texto descritivo */}
-        {(product.description?.length || product.materials) && (
-          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <details open className="border border-border bg-card">
-              <summary className="flex cursor-pointer list-none items-center justify-between border-b border-border px-4 py-3 font-sans text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
-                <span className="font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
-                  ✦ Sobre
-                </span>
-                <ChevronDown size={16} strokeWidth={1.4} />
-              </summary>
-              <div className="p-4 md:p-6">
-                {product.description?.length ? (
-                  <div className="text-sm leading-relaxed text-muted-foreground">
-                    <PortableText value={product.description} />
-                  </div>
-                ) : product.materials ? (
-                  <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">{product.materials}</p>
-                ) : null}
-              </div>
-            </details>
-          </section>
-        )}
-
-        {product.videoUrl && (
-          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <div className="border border-border bg-card p-3 md:p-4">
-              <ProductVideo url={product.videoUrl} title={product.name} />
-            </div>
-          </section>
-        )}
-
-        {/* MATERIAIS — bloquinhos sempre visíveis */}
-        {product.materialFeatures && product.materialFeatures.length > 0 && (
-          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
-              ✦ Materiais
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {product.materialFeatures.map((feature, index) => (
-                <div key={feature._key ?? `${feature.title}-mat-${index}`} className="border border-atelier-line bg-atelier-ivory p-5">
-                  <h3 className="font-serif text-base text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
+              {/* O PROCESSO DE CRIAÇÃO */}
+              <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                <SectionTitle>O Processo de Criação</SectionTitle>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {steps.map((step, index) => (
+                    <div
+                      key={step._key ?? `${step.title}-${index}`}
+                      className="border border-atelier-line bg-atelier-ivory p-5"
+                    >
+                      <div
+                        className="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brass/40 bg-background font-serif text-base text-brass"
+                        style={{ fontFamily: '"Playfair Display", serif' }}
+                      >
+                        {index + 1}
+                      </div>
+                      <h3 className="font-serif text-base text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+              </section>
 
-        {/* FABRICAÇÃO — bloquinhos numerados sempre visíveis */}
-        {product.manufacturingSteps && product.manufacturingSteps.length > 0 && (
-          <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
-              ✦ Fabricação
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {product.manufacturingSteps.map((step, index) => (
-                <div key={step._key ?? `${step.title}-${index}`} className="border border-atelier-line bg-atelier-ivory p-5">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brass/40 bg-background font-serif text-base text-brass" style={{ fontFamily: '"Playfair Display", serif' }}>
-                    {index + 1}
-                  </div>
-                  <h3 className="font-serif text-base text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
+              {/* ESPECIFICAÇÕES */}
+              <section className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                <SectionTitle>Especificações</SectionTitle>
+                <div className="overflow-hidden border border-atelier-line">
+                  {specificationRows.map((row, index) => (
+                    <div
+                      key={`${row.label}-${index}`}
+                      className="grid grid-cols-[42%_1fr] border-b border-atelier-line text-sm last:border-b-0"
+                    >
+                      <div
+                        className="bg-atelier-ivory px-4 py-3 font-serif text-foreground"
+                        style={{ fontFamily: '"Playfair Display", serif' }}
+                      >
+                        {row.label}
+                      </div>
+                      <div className="px-4 py-3 text-muted-foreground">{row.value}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+                {product.shippingInfo && (
+                  <p className="mt-4 whitespace-pre-line border border-atelier-line bg-atelier-ivory p-4 text-xs leading-relaxed text-muted-foreground">
+                    {product.shippingInfo}
+                  </p>
+                )}
+              </section>
 
-        {/* ESPECIFICAÇÕES */}
-        <section className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-          <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
-            ✦ Especificações
-          </h2>
-          <div className="overflow-hidden border border-atelier-line">
-            {specificationRows.map((row, index) => (
-              <div key={`${row.label}-${index}`} className="grid grid-cols-[42%_1fr] border-b border-atelier-line last:border-b-0 text-sm">
-                <div className="bg-atelier-ivory px-4 py-3 font-serif text-foreground" style={{ fontFamily: '"Playfair Display", serif' }}>{row.label}</div>
-                <div className="px-4 py-3 text-muted-foreground">{row.value}</div>
-              </div>
-            ))}
-          </div>
-          {product.shippingInfo && <p className="mt-4 border border-atelier-line bg-atelier-ivory p-4 text-xs leading-relaxed text-muted-foreground whitespace-pre-line">{product.shippingInfo}</p>}
-        </section>
-
-        {/* AVALIAÇÕES — só aparece se houver */}
-        {(product.reviews?.length || product.ratingCount) ? (
-          <section id="avaliacoes" className="mx-auto max-w-[1180px] px-3 pb-8 sm:px-4 lg:px-0">
-            <h2 className="mb-5 font-serif text-2xl text-brass md:text-3xl" style={{ fontFamily: '"Playfair Display", serif' }}>
-              ✦ Avaliações
-            </h2>
-            <ProductReviews average={product.ratingAverage} count={product.ratingCount} distribution={product.ratingDistribution} reviews={product.reviews} />
-          </section>
-        ) : null}
+              {/* AVALIAÇÕES — apenas se houver */}
+              {product.reviews && product.reviews.length > 0 ? (
+                <section id="avaliacoes" className="mx-auto max-w-[1180px] px-3 pb-10 sm:px-4 lg:px-0">
+                  <SectionTitle>Avaliações</SectionTitle>
+                  <ProductReviews
+                    average={product.ratingAverage}
+                    count={product.ratingCount}
+                    distribution={product.ratingDistribution}
+                    reviews={product.reviews}
+                  />
+                </section>
+              ) : null}
+            </>
+          );
+        })()}
 
         {product.relatedProducts?.length ? <RelatedProducts products={product.relatedProducts} /> : null}
 
