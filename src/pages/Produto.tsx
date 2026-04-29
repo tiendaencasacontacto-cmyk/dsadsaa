@@ -195,11 +195,16 @@ const ProductPage = () => {
           </nav>
 
           {/* ===================================================== */}
-          {/* HERO — split 60% / 40%                                 */}
+          {/* HERO — split grid-cols-12 (7 / 5)                       */}
           {/* ===================================================== */}
-          <section className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-[60%_40%] lg:gap-16">
+          <section className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-12 lg:gap-16">
             {/* Galeria */}
-            <motion.div initial="hidden" animate="show" variants={fadeUp}>
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={fadeUp}
+              className="lg:col-span-7"
+            >
               <ProductGalleryHero images={product.gallery || []} productName={product.name} />
             </motion.div>
 
@@ -209,7 +214,7 @@ const ProductPage = () => {
               animate="show"
               variants={fadeUp}
               transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="lg:sticky lg:top-32 lg:self-start"
+              className="lg:col-span-5 lg:sticky lg:top-32 lg:self-start"
             >
               {product.category && (
                 <p className="mb-5 font-sans text-[10px] uppercase tracking-[0.4em] text-brass">
@@ -300,23 +305,18 @@ const ProductPage = () => {
           {/* ===================================================== */}
           {/* BARRA DE BENEFÍCIOS — full width line                  */}
           {/* ===================================================== */}
-          <section className="mt-20 grid grid-cols-2 gap-8 border-y border-gray-200 py-10 md:grid-cols-4">
+          <section className="my-16 grid grid-cols-2 gap-8 border-y border-gray-200 py-12 md:grid-cols-4">
             {BENEFITS.map((b) => {
               const Icon = b.icon;
               return (
-                <div key={b.title} className="flex items-center gap-4">
+                <div key={b.title} className="flex flex-col items-start gap-3">
                   <Icon size={28} strokeWidth={1} className="shrink-0 text-brass" />
-                  <div>
-                    <p
-                      className="font-serif text-base font-light text-ink leading-tight"
-                      style={{ fontFamily: '"Playfair Display", serif' }}
-                    >
-                      {b.title}
-                    </p>
-                    <p className="mt-1 font-sans text-[11px] uppercase tracking-[0.2em] text-ink/50">
-                      {b.subtitle}
-                    </p>
-                  </div>
+                  <p className="font-sans font-bold text-sm text-ink leading-tight">
+                    {b.title}
+                  </p>
+                  <p className="font-sans text-sm font-light text-ink/55 leading-relaxed">
+                    {b.subtitle}
+                  </p>
                 </div>
               );
             })}
@@ -403,17 +403,17 @@ const ProductPage = () => {
             >
               Quatro etapas, <span className="italic text-brass">um ofício.</span>
             </h2>
-            <div className="mt-14 flex flex-col gap-8 md:flex-row">
+            <div className="mt-14 flex flex-col justify-between gap-8 md:flex-row">
               {FAB_STEPS.map((s) => (
-                <div key={s.n} className="flex-1 border-t border-ink/20 pt-6">
-                  <span
-                    className="font-serif text-6xl font-light leading-none text-brass"
+                <div key={s.n} className="flex-1">
+                  <div
+                    className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center font-serif text-xl mb-4 text-ink"
                     style={{ fontFamily: '"Playfair Display", serif' }}
                   >
                     {s.n}
-                  </span>
+                  </div>
                   <h3
-                    className="mt-5 font-serif text-xl font-light text-ink"
+                    className="font-serif text-xl font-light text-ink"
                     style={{ fontFamily: '"Playfair Display", serif' }}
                   >
                     {s.title}
