@@ -448,44 +448,6 @@ const ProductPage = () => {
             )}
           </section>
 
-          {/* ===================================================== */}
-          {/* TABELA DE CARACTERÍSTICAS — HTML real                   */}
-          {/* ===================================================== */}
-          <section id="ficha-tecnica" className="border-t border-gray-200 py-20 md:py-24">
-            <DossieEyebrow>FICHA TÉCNICA</DossieEyebrow>
-            <h2
-              className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink leading-[1.05]"
-              style={{ fontFamily: '"Playfair Display", serif' }}
-            >
-              Características.
-            </h2>
-
-            <div className="mt-12 overflow-x-auto">
-              <table className="w-full border-collapse font-sans text-sm">
-                <thead>
-                  <tr className="border-y border-gray-300">
-                    {techRows.map((r) => (
-                      <th
-                        key={r.label}
-                        className="px-4 py-4 text-left text-[10px] font-medium uppercase tracking-[0.2em] text-ink/50"
-                      >
-                        {r.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-gray-200">
-                    {techRows.map((r) => (
-                      <td key={r.label} className="px-4 py-5 text-ink/85 align-top">
-                        {r.value}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
 
           {/* ===================================================== */}
           {/* BANNER GARANTIA                                         */}
