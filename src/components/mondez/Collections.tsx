@@ -13,8 +13,9 @@ const ITEMS = [
     desc: "Mesas, sofás e cadeiras assinadas. O luxo sem espera.",
     img: capsula,
     alt: "Mesa de jantar de alto padrão com cadeiras de design autoral à pronta entrega em Caxias do Sul",
-    href: "https://api.whatsapp.com/send/?phone=555499923786&text=Ol%C3%A1%2C+tenho+interesse+em+pe%C3%A7as+%C3%A0+pronta+entrega+da+C%C3%A1psula+Mondez.&type=phone_number&app_absent=0",
-    slug: "capsula-pronta-entrega",
+    href: "/produtos",
+    internal: true,
+    cta: "Ver catálogo",
     offset: "",
   },
   {
@@ -25,7 +26,8 @@ const ITEMS = [
     img: alfaiataria,
     alt: "Sofá modular sob medida em sala de estar de alto padrão na Serra Gaúcha",
     href: "https://api.whatsapp.com/send/?phone=555499923786&text=Ol%C3%A1%2C+gostaria+de+iniciar+um+projeto+sob+medida+%28Alfaiataria+de+Interiores%29.&type=phone_number&app_absent=0",
-    slug: "alfaiataria-sob-medida",
+    internal: false,
+    cta: "Iniciar projeto",
     offset: "md:mt-32",
   },
 ];
