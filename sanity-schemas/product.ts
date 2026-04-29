@@ -260,6 +260,120 @@ export const product = defineType({
       rows: 3,
       group: "details",
     }),
+    defineField({
+      name: "pdfUrl",
+      title: "Ficha técnica (PDF)",
+      description: "URL pública do PDF da ficha técnica.",
+      type: "url",
+      group: "details",
+    }),
+    // ---- Faixa de Benefícios ----
+    defineField({
+      name: "benefits",
+      title: "Faixa de benefícios (cards verdes)",
+      description: "Cards curtos com vantagens da peça (Vai montado, Frete, Garantia...).",
+      type: "array",
+      group: "main",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "benefit",
+          fields: [
+            defineField({ name: "title", title: "Título", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "description", title: "Descrição curta", type: "string" }),
+            defineField({
+              name: "icon",
+              title: "Ícone",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Check (verde)", value: "check" },
+                  { title: "Caminhão", value: "truck" },
+                  { title: "Escudo", value: "shield" },
+                  { title: "Folha", value: "leaf" },
+                  { title: "Estrela", value: "star" },
+                  { title: "Coração", value: "heart" },
+                  { title: "Régua", value: "ruler" },
+                ],
+              },
+            }),
+          ],
+          preview: { select: { title: "title", subtitle: "description" } },
+        }),
+      ],
+      validation: (R) => R.max(8),
+    }),
+    // ---- Material Features (cards material) ----
+    defineField({
+      name: "materialFeatures",
+      title: "Características de Materiais (cards)",
+      description: "Cards curtos com destaques de materiais (Madeira maciça, Acabamento PU...).",
+      type: "array",
+      group: "details",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "materialFeature",
+          fields: [
+            defineField({ name: "title", title: "Título", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "description", title: "Descrição", type: "text", rows: 2, validation: (R) => R.required() }),
+          ],
+          preview: { select: { title: "title", subtitle: "description" } },
+        }),
+      ],
+      validation: (R) => R.max(8),
+    }),
+    // ---- Avaliações ----
+    defineField({
+      name: "ratingAverage",
+      title: "Nota média (0-5)",
+      type: "number",
+      group: "details",
+      initialValue: 5,
+      validation: (R) => R.min(0).max(5),
+    }),
+    defineField({
+      name: "ratingCount",
+      title: "Total de avaliações",
+      type: "number",
+      group: "details",
+      initialValue: 0,
+    }),
+    defineField({
+      name: "ratingDistribution",
+      title: "Distribuição de estrelas (5 a 1)",
+      description: "Quantidade de votos para cada nota: [5★, 4★, 3★, 2★, 1★].",
+      type: "object",
+      group: "details",
+      fields: [
+        defineField({ name: "five", title: "5 estrelas", type: "number", initialValue: 0 }),
+        defineField({ name: "four", title: "4 estrelas", type: "number", initialValue: 0 }),
+        defineField({ name: "three", title: "3 estrelas", type: "number", initialValue: 0 }),
+        defineField({ name: "two", title: "2 estrelas", type: "number", initialValue: 0 }),
+        defineField({ name: "one", title: "1 estrela", type: "number", initialValue: 0 }),
+      ],
+    }),
+    defineField({
+      name: "reviews",
+      title: "Avaliações de clientes",
+      type: "array",
+      group: "details",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "review",
+          fields: [
+            defineField({ name: "author", title: "Nome", type: "string", validation: (R) => R.required() }),
+            defineField({ name: "location", title: "Cidade / UF", type: "string" }),
+            defineField({ name: "rating", title: "Nota (1-5)", type: "number", validation: (R) => R.min(1).max(5) }),
+            defineField({ name: "title", title: "Título curto", type: "string" }),
+            defineField({ name: "comment", title: "Comentário", type: "text", rows: 3, validation: (R) => R.required() }),
+            defineField({ name: "date", title: "Data", type: "date" }),
+          ],
+          preview: { select: { title: "author", subtitle: "comment" } },
+        }),
+      ],
+    }),
     // ---- Etapas de Fabricação ----
     defineField({
       name: "manufacturingSteps",

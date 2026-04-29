@@ -65,6 +65,37 @@ export interface RelatedProductRef {
   mainImage?: SanityImage;
 }
 
+export interface Benefit {
+  _key?: string;
+  title: string;
+  description?: string;
+  icon?: "check" | "truck" | "shield" | "leaf" | "star" | "heart" | "ruler";
+}
+
+export interface MaterialFeature {
+  _key?: string;
+  title: string;
+  description: string;
+}
+
+export interface Review {
+  _key?: string;
+  author: string;
+  location?: string;
+  rating?: number;
+  title?: string;
+  comment: string;
+  date?: string;
+}
+
+export interface RatingDistribution {
+  five?: number;
+  four?: number;
+  three?: number;
+  two?: number;
+  one?: number;
+}
+
 export interface Product {
   _id: string;
   name: string;
@@ -87,7 +118,14 @@ export interface Product {
   woodFinishes?: WoodFinish[];
   specifications?: Specification[];
   shippingInfo?: string;
+  pdfUrl?: string;
+  benefits?: Benefit[];
+  materialFeatures?: MaterialFeature[];
   manufacturingSteps?: ManufacturingStep[];
+  ratingAverage?: number;
+  ratingCount?: number;
+  ratingDistribution?: RatingDistribution;
+  reviews?: Review[];
   relatedProducts?: RelatedProductRef[];
   seoTitle?: string;
   seoDescription?: string;
@@ -128,7 +166,14 @@ export const PRODUCT_BY_SLUG_QUERY = /* groq */ `
   woodFinishes[]{ _key, label, swatch, hex },
   specifications[]{ _key, key, value },
   shippingInfo,
+  pdfUrl,
+  benefits[]{ _key, title, description, icon },
+  materialFeatures[]{ _key, title, description },
   manufacturingSteps[]{ _key, title, description, icon },
+  ratingAverage,
+  ratingCount,
+  ratingDistribution,
+  reviews[]{ _key, author, location, rating, title, comment, date },
   seoTitle,
   seoDescription,
   "relatedProducts": relatedProducts[]->{
