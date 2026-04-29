@@ -10,10 +10,10 @@ import {
   BadgeCheck,
   Truck,
   CreditCard,
-  RotateCcw,
+  Award,
   Headphones,
 } from "lucide-react";
-import logo from "@/assets/mondez-logo-full.webp";
+import logoDark from "@/assets/mondez-logo-dark.png";
 
 const COLUMNS = [
   {
@@ -55,15 +55,14 @@ const COLUMNS = [
 ];
 
 const SERVICE_STRIP = [
-  { icon: Truck, title: "Frete dedicado", desc: "Sul, SP e RJ" },
+  { icon: Truck, title: "Frete dedicado", desc: "Sul, SP e RJ — seguro incluso" },
   { icon: CreditCard, title: "12x sem juros", desc: "ou 10% off no Pix" },
-  { icon: RotateCcw, title: "7 dias para troca", desc: "Devolução grátis" },
+  { icon: Award, title: "Marcenaria autoral", desc: "Feita à mão, peça a peça" },
   { icon: Headphones, title: "Atendimento humano", desc: "Consultoria dedicada" },
 ];
 
 /**
  * Rodapé Mondez — Atelier Clássico.
- * Estrutura: faixa de serviços · newsletter · 4 colunas · trust · marca · copy.
  */
 export const SiteFooter = () => {
   const [email, setEmail] = useState("");
@@ -79,7 +78,7 @@ export const SiteFooter = () => {
 
   return (
     <footer className="bg-ink text-alabaster/70">
-      {/* SERVICE STRIP — bege ivory acima do escuro */}
+      {/* SERVICE STRIP — bege ivory, faixa de benefícios */}
       <div className="bg-atelier-ivory text-foreground">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4 md:px-10">
           {SERVICE_STRIP.map(({ icon: Icon, title, desc }) => (
@@ -96,7 +95,7 @@ export const SiteFooter = () => {
 
       {/* NEWSLETTER */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto max-w-3xl px-6 py-20 md:py-24 text-center">
+        <div className="mx-auto max-w-3xl px-6 py-16 md:py-20 text-center">
           <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-brass">— Carta Mondez</p>
           <h2
             className="mt-5 font-serif text-3xl md:text-5xl font-light leading-[1.1] text-alabaster"
@@ -134,7 +133,7 @@ export const SiteFooter = () => {
 
       {/* COLUNAS */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-12 gap-x-10 px-6 py-16 md:grid-cols-4 md:px-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-12 gap-x-10 px-6 py-14 md:grid-cols-4 md:px-10">
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-brass">{col.title}</p>
@@ -168,7 +167,7 @@ export const SiteFooter = () => {
 
       {/* TRUST STRIP */}
       <div className="border-b border-alabaster/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6 py-8 md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-6 py-7 md:px-10">
           <span className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/60">
             <Lock size={14} strokeWidth={1.4} className="text-brass" /> SSL Seguro
           </span>
@@ -186,7 +185,7 @@ export const SiteFooter = () => {
 
       {/* BRANDING BASE */}
       <div className="bg-ink">
-        <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-20">
+        <div className="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-20">
           <h3
             className="font-serif text-5xl md:text-7xl lg:text-[8rem] font-light leading-[0.95] text-alabaster/15 select-none"
             style={{ fontFamily: '"Playfair Display", serif' }}
@@ -202,21 +201,21 @@ export const SiteFooter = () => {
       </div>
 
       {/* COPY + LOGO */}
-      <div className="border-t border-alabaster/10">
+      <div className="border-t border-alabaster/10 bg-alabaster">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-8 md:flex-row md:px-10">
-          <img src={logo} alt="Mondez Mobiliário" className="h-10 w-auto opacity-80" />
+          <img src={logoDark} alt="Mondez Mobiliário" className="h-9 w-auto" />
           <div className="flex items-center gap-5">
-            <a href="https://instagram.com/mondezmobiliario" target="_blank" rel="noopener noreferrer" className="text-alabaster/60 hover:text-brass transition-colors" aria-label="Instagram">
+            <a href="https://instagram.com/mondezmobiliario" target="_blank" rel="noopener noreferrer" className="text-ink/60 hover:text-brass transition-colors" aria-label="Instagram">
               <Instagram size={18} strokeWidth={1.2} />
             </a>
-            <a href="https://www.facebook.com/mondezmobiliario/" target="_blank" rel="noopener noreferrer" className="text-alabaster/60 hover:text-brass transition-colors" aria-label="Facebook">
+            <a href="https://www.facebook.com/mondezmobiliario/" target="_blank" rel="noopener noreferrer" className="text-ink/60 hover:text-brass transition-colors" aria-label="Facebook">
               <Facebook size={18} strokeWidth={1.2} />
             </a>
-            <a href="https://wa.me/555499923786" target="_blank" rel="noopener noreferrer" className="text-alabaster/60 hover:text-brass transition-colors" aria-label="WhatsApp">
+            <a href="https://wa.me/555499923786" target="_blank" rel="noopener noreferrer" className="text-ink/60 hover:text-brass transition-colors" aria-label="WhatsApp">
               <MessageCircle size={18} strokeWidth={1.2} />
             </a>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 font-sans text-[10px] uppercase tracking-[0.3em] text-alabaster/50 md:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/50 md:gap-6">
             <span>© 2026 Mondez · Caxias do Sul, RS</span>
             <Link to="/admin" className="hover:text-brass transition-colors">Admin</Link>
           </div>
