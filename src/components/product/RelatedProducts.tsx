@@ -55,6 +55,7 @@ export const RelatedProducts = ({ products }: Props) => {
               <ChevronRight size={18} strokeWidth={1.5} />
             </button>
           </div>
+        </div>
 
         <div
           ref={scrollerRef}
