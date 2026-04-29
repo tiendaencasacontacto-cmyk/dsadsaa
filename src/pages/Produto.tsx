@@ -174,9 +174,9 @@ const ProductPage = () => {
 
       <main className="bg-background text-ink">
         {/* Container universal Atelier */}
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 pt-12">
           {/* Breadcrumb */}
-          <nav aria-label="breadcrumb" className="pt-6 pb-2">
+          <nav aria-label="breadcrumb" className="pb-6">
             <ol className="flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/50">
               <li>
                 <Link to="/" className="hover:text-brass transition-colors">Início</Link>
@@ -197,7 +197,7 @@ const ProductPage = () => {
           {/* ===================================================== */}
           {/* HERO — split grid-cols-12 (7 / 5)                       */}
           {/* ===================================================== */}
-          <section className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-12 lg:gap-16">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
             {/* Galeria */}
             <motion.div
               initial="hidden"
