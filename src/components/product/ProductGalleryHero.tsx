@@ -25,7 +25,7 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
   const next = () => setActive((i) => (i + 1) % images.length);
 
   return (
-    <div className="relative border border-border bg-card p-3 shadow-[0_8px_24px_hsl(var(--ink)/0.08)] md:p-4">
+    <div className="relative bg-card md:p-0">
       {/* Imagem mestre */}
       <button
         type="button"
@@ -39,7 +39,7 @@ export const ProductGalleryHero = ({ images, productName }: Props) => {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="block aspect-[4/3] w-full object-contain transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
+          className="block aspect-[4/5] w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-[1.02]"
         />
       </button>
 
