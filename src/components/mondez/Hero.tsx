@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import hero from "@/assets/imgur/hero-bg.webp";
-import logo from "@/assets/mondez-logo-full.webp";
+import { SiteHeader } from "./SiteHeader";
 
 const TITLE_WORDS = ["O", "Silêncio", "do", "Bom", "Design."];
 
@@ -39,6 +39,10 @@ export const Hero = () => {
 
   return (
     <section ref={ref} className="relative h-screen w-full overflow-hidden bg-ink">
+      {/* Header transparente sobreposto ao hero (sticky vira sólido após sair) */}
+      <div className="absolute inset-x-0 top-0 z-30">
+        <SiteHeader variant="transparent" />
+      </div>
       <motion.div style={{ y }} className="absolute inset-0 h-[120%]">
         <motion.img
           src={hero}
@@ -93,39 +97,6 @@ export const Hero = () => {
       <span className="absolute bottom-12 left-12 z-10 origin-left rotate-90 font-sans text-[9px] tracking-[0.3em] text-alabaster/50">
         SCROLL PARA DESCOBRIR
       </span>
-
-      <header className="absolute top-0 left-0 z-20 flex w-full items-center justify-between px-6 py-6 md:px-10 md:py-8">
-        <img
-          src={logo}
-          alt="Mondez Mobiliário"
-          className="h-12 md:h-16 w-auto"
-        />
-        <nav className="hidden items-center gap-10 md:flex">
-          <a
-            href="/produtos"
-            data-cursor="hover"
-            className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-[#A38A58]"
-          >
-            Catálogo
-          </a>
-          <a
-            href="#colecoes"
-            data-cursor="hover"
-            className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-[#A38A58]"
-          >
-            Coleções
-          </a>
-          <a
-            href="https://wa.me/555499923786"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="hover"
-            className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#A38A58] transition-colors hover:text-white"
-          >
-            Consultoria
-          </a>
-        </nav>
-      </header>
     </section>
   );
 };
