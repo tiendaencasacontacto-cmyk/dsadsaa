@@ -52,8 +52,13 @@
     font-family: 'Inter', system-ui, sans-serif;
     font-weight: 300;
     -webkit-font-smoothing: antialiased;
-    cursor: none;
   }
+  /* Cursor custom só em rotas marcadas com .cursor-luxury (Home) */
+  .cursor-luxury,
+  .cursor-luxury a,
+  .cursor-luxury button,
+  .cursor-luxury [role="button"],
+  .cursor-luxury .cursor-magnetic { cursor: none; }
   ::selection { background: hsl(var(--brass)); color: hsl(var(--alabaster)); }
 }
 
@@ -72,8 +77,7 @@
   .clip-reveal-init { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
   .clip-reveal-done { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 
-  /* Hide native cursor on links/buttons too */
-  a, button, [role="button"], .cursor-magnetic { cursor: none; }
+  /* (cursor:none aplicado apenas via .cursor-luxury — ver @layer base) */
 
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
