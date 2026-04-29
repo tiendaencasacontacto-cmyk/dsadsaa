@@ -35,36 +35,32 @@ export const ProductSpecsTable = ({ product }: Props) => {
   if (rows.length === 0 && extras.length === 0) return null;
 
   return (
-    <section className="border-t border-ink/10 bg-secondary/40">
-      <div className="mx-auto max-w-5xl px-6 py-16 md:px-10 md:py-24">
-        <p className="font-sans text-[10px] tracking-[0.4em] text-brass">— FICHA TÉCNICA</p>
+    <section className="bg-background">
+      <div className="mx-auto max-w-3xl px-6 py-24 md:py-32">
+        <p className="font-sans text-[10px] tracking-[0.4em] text-brass">✦ FICHA TÉCNICA</p>
         <h2
-          className="mt-4 font-serif text-3xl md:text-4xl font-light text-ink"
+          className="mt-5 font-serif text-3xl md:text-4xl font-light text-ink"
           style={{ fontFamily: '"Playfair Display", serif' }}
         >
           Especificações de autor.
         </h2>
 
-        <dl className="mt-10 divide-y divide-ink/10 border-y border-ink/15">
+        <dl className="mt-12 divide-y divide-gray-200">
           {rows.map((r) => (
             <div
               key={r.label}
-              className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-3 sm:gap-6"
+              className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-3 sm:gap-6"
             >
-              <dt className="font-sans text-[11px] uppercase tracking-[0.25em] text-ink/50">
-                {r.label}
-              </dt>
+              <dt className="font-sans text-sm text-ink/50">{r.label}</dt>
               <dd className="font-sans text-sm text-ink sm:col-span-2">{r.value}</dd>
             </div>
           ))}
           {extras.map((s) => (
             <div
               key={s._key || s.key}
-              className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-3 sm:gap-6"
+              className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-3 sm:gap-6"
             >
-              <dt className="font-sans text-[11px] uppercase tracking-[0.25em] text-ink/50">
-                {s.key}
-              </dt>
+              <dt className="font-sans text-sm text-ink/50">{s.key}</dt>
               <dd className="font-sans text-sm text-ink sm:col-span-2">{s.value}</dd>
             </div>
           ))}
