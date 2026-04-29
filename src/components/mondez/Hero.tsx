@@ -102,18 +102,18 @@ export const Hero = () => {
         />
         <nav className="hidden items-center gap-10 md:flex">
           <a
+            href="/produtos"
+            data-cursor="hover"
+            className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-[#A38A58]"
+          >
+            Catálogo
+          </a>
+          <a
             href="#colecoes"
             data-cursor="hover"
             className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-[#A38A58]"
           >
             Coleções
-          </a>
-          <a
-            href="#showroom"
-            data-cursor="hover"
-            className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-[#A38A58]"
-          >
-            Showroom
           </a>
           <a
             href="https://wa.me/555499923786"
