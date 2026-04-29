@@ -365,66 +365,72 @@ const ProductPage = () => {
             </div>
           )}
 
-          {/* ===================================================== */}
-          {/* 2. MATERIAIS — card off-white                           */}
-          {/* ===================================================== */}
-          <section className="my-16">
-            <div className="bg-[#F9F8F6] p-12 rounded-sm">
-              <h2
-                className="font-serif text-2xl mb-8 text-stone-900"
-                style={{ fontFamily: '"Playfair Display", serif' }}
-              >
-                <span className="text-brass">✦</span> Materiais
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                {MATERIAL_BLOCKS.map((m) => (
-                  <div key={m.title}>
-                    <h3 className="font-sans font-bold text-stone-900">
-                      {m.title}
-                    </h3>
-                    <p className="mt-2 font-sans text-sm leading-relaxed text-stone-600">
-                      {m.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              {product.materials && (
-                <p className="mt-10 max-w-3xl font-sans text-sm leading-relaxed text-stone-600 whitespace-pre-line">
-                  {product.materials}
-                </p>
-              )}
-            </div>
-          </section>
+        </div>
 
-          {/* ===================================================== */}
-          {/* 3. FABRICAÇÃO — círculos                                */}
-          {/* ===================================================== */}
-          <section className="bg-white py-12">
+        {/* ===================================================== */}
+        {/* 2. SECÇÃO DE MATERIAIS — fundo bege full-width          */}
+        {/* ===================================================== */}
+        <div className="w-full bg-[#F9F8F6] py-20">
+          <div className="max-w-5xl mx-auto px-6">
             <h2
-              className="font-serif text-2xl mb-10 text-stone-900"
+              className="font-serif text-3xl text-neutral-900 mb-12"
+              style={{ fontFamily: '"Playfair Display", serif' }}
+            >
+              <span className="text-brass">✦</span> Materiais
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              {MATERIAL_BLOCKS.map((m) => (
+                <div key={m.title}>
+                  <h3 className="font-bold text-neutral-900">
+                    {m.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                    {m.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {product.materials && (
+              <p className="mt-12 max-w-3xl text-sm leading-relaxed text-neutral-600 whitespace-pre-line">
+                {product.materials}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* ===================================================== */}
+        {/* 3. SECÇÃO DE FABRICAÇÃO — círculos CSS                  */}
+        {/* ===================================================== */}
+        <div className="w-full bg-white py-20">
+          <div className="max-w-5xl mx-auto px-6">
+            <h2
+              className="font-serif text-3xl text-neutral-900 mb-4"
               style={{ fontFamily: '"Playfair Display", serif' }}
             >
               <span className="text-brass">✦</span> Fabricação
             </h2>
-            <div className="flex flex-col md:flex-row gap-8 justify-between">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mt-12">
               {FAB_STEPS.map((s) => (
-                <div key={s.n} className="flex-1">
+                <div key={s.n}>
                   <div
-                    className="w-12 h-12 rounded-full bg-[#F9F8F6] flex items-center justify-center font-serif text-xl text-stone-800 mb-4 border border-stone-200"
+                    className="w-12 h-12 rounded-full border border-neutral-300 bg-[#F9F8F6] flex items-center justify-center font-serif text-xl text-neutral-800 mb-6"
                     style={{ fontFamily: '"Playfair Display", serif' }}
                   >
                     {s.n}
                   </div>
-                  <h3 className="font-sans font-bold text-stone-900">
+                  <h3 className="font-bold text-neutral-900">
                     {s.title}
                   </h3>
-                  <p className="mt-2 font-sans text-sm leading-relaxed text-stone-600">
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">
                     {s.text}
                   </p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
 
           {/* ===================================================== */}
           {/* 4. ESPECIFICAÇÕES — tabela grid limpa                   */}
