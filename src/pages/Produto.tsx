@@ -59,7 +59,7 @@ const ProductPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "not-found" | "error">("loading");
-  const [quantity, setQuantity] = useState(1);
+  
 
   useEffect(() => {
     if (!slug) return;
