@@ -53,8 +53,6 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "price-desc", label: "Maior preço" },
 ];
 
-const ease = [0.76, 0, 0.24, 1] as const;
-
 // ----- Mockups (mostrados se Sanity vier vazio) -----
 const MOCK_PRODUCTS: CatalogProduct[] = [
   { _id: "m-1", name: "Sofá Modular Grasse", slug: { current: "mock-sofa-grasse" }, category: "sofas", price: 18900 },
